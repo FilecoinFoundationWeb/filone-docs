@@ -4239,6 +4239,10 @@ A coding agent (Claude Code, Cursor, Codex, ...) works with Fil One like any S3
 client, using the AWS CLI or an AWS SDK. This covers giving it access safely and
 the rules agents get wrong against Fil One.
 
+To let an agent work with Fil One without a key, connect it to Fil One's MCP
+server instead. It signs in as you, and can manage buckets, transfer objects,
+and read usage. See Connect an Agent with MCP (https://docs.filone.com/sdk/mcp).
+
 The console has a shorter version of steps 2 and 3, filled in for the region you
 pick: API Keys page > Connection details tab > "Use with an AI agent" section,
 below "Connect". Its profile commands don't store the endpoint, so its agent
@@ -4325,6 +4329,185 @@ Fil One is S3-compatible object storage. Use any S3 client.
 
 Full list of supported operations: https://docs.filone.com/reference/s3-compatibility
 
+
+
+---
+
+# Connect an Agent with MCP
+
+Source: https://docs.filone.com/sdk/mcp
+
+Fil One runs a remote Model Context Protocol (MCP) server. An AI agent that
+supports MCP can connect to it and work with your buckets, objects, usage, and
+members through Fil One's own tools, signed in as you. You don't create or paste
+an API key.
+
+The server URL is:
+
+```text
+https://app.filone.com/api/mcp
+```
+
+The console shows the same URL and the steps below. Choose Connect an agent at
+the bottom of the sidebar, or open the Connection details tab on the API Keys
+page and go to Connect an agent with MCP.
+
+## Tools
+
+Each line ends with the roles that can use the tool. Tools that work on one
+bucket need its name and its region, `eu-west-1` or `us-east-1`.
+
+### Account and access keys
+
+- `get_account`: Shows who you are signed in as, the organization the tools act
+  in, your role, and its permissions. Roles: All.
+- `list_access_keys`: Lists access keys, without their secrets. Can be narrowed
+  to one region, or to the keys that can access one bucket. Roles: Owner and
+  Admin see every key, Member sees their own.
+
+### Buckets
+
+- `list_buckets`: Lists the organization's buckets, in every region or in one.
+  If a region doesn't answer, it returns the buckets from the others and names
+  the missing region. Roles: All.
+- `get_bucket`: Shows one bucket's settings: versioning, Object Lock, and
+  default retention. Roles: All.
+- `get_bucket_analytics`: Shows how many objects a bucket holds and how many
+  bytes they use. Roles: All.
+- `create_bucket`: Creates a bucket, with optional versioning, Object Lock, and
+  default retention. These settings can't be changed later. Roles: Owner, Admin,
+  Member.
+- `delete_bucket`: Deletes an empty bucket. Roles: Owner, Admin.
+
+### Objects
+
+- `list_objects`: Lists up to 1,000 objects per page with their key, size, last
+  modified time, and ETag. Can be narrowed to a key prefix. Roles: All.
+- `get_download_url`: Returns a URL that downloads one object, or one version of
+  it. Roles: All.
+- `get_upload_url`: Returns a URL that uploads one object. Without versioning,
+  the upload replaces any object with the same key. A key that starts or ends
+  with whitespace is refused. Roles: Owner, Admin, Member.
+- `delete_object`: Returns a URL that deletes one object, or one version of it.
+  Nothing is deleted until the agent sends the request. Roles: Owner, Admin,
+  Member.
+
+The tools never return an object's contents. The agent sends its own HTTP
+request to the URL, so it needs to be able to make web requests. Each URL works
+for 5 minutes, for anyone who has it, even if your access changes in that time.
+
+### Usage and activity
+
+- `get_usage`: Shows storage in use, egress over the last 30 days, the number
+  of buckets and objects, and how many access keys you can see. Roles: All.
+- `get_usage_trends`: Shows storage, object count, and egress over time: hourly
+  for 24 hours, or daily for 7 or 30 days. Roles: All.
+- `get_activity`: Lists the latest bucket and access key changes, up to 50.
+  Roles: Owner, Admin.
+- `list_audit_events`: Lists the audit log, 50 events per page. Can be filtered
+  by date, event type, and member. Roles: Owner, Admin.
+
+### Bucket policies
+
+- `get_bucket_policy`: Reads a bucket's policy. Roles: Owner, Admin.
+- `put_bucket_policy`: Replaces a bucket's policy. Roles: Owner, Admin.
+- `delete_bucket_policy`: Deletes a bucket's policy. Roles: Owner, Admin.
+
+Bucket policies aren't available in `eu-west-1` or `us-east-1`, so these three
+tools return an error in both. See Access Controls by Region for the controls
+each region offers.
+
+### Members and invitations
+
+- `list_members`: Lists the organization's members and their roles. Roles: All.
+- `list_invitations`: Lists pending invitations, including expired ones. Roles:
+  Owner, Admin.
+- `create_invitation`: Emails an invitation to join with a role. Roles: Owner,
+  Admin.
+- `revoke_invitation`: Revokes a pending invitation. Roles: Owner, Admin.
+- `update_member_role`: Changes a member's role, and revokes any of their access
+  keys that go beyond the new role. Roles: Owner, Admin.
+- `remove_member`: Removes a member and revokes their access keys. Roles: Owner,
+  Admin. Anyone can remove themselves.
+
+Only an Owner can invite an Owner, revoke an Owner's invitation, make someone an
+Owner, change an Owner's role, or remove another Owner. An organization always
+keeps at least one Owner.
+
+## Connect your agent
+
+Each agent stores the server as `filone`. None asks for a key: the agent finds
+Fil One's sign-in page from the server and you sign in in your browser.
+
+Claude Code:
+```bash
+claude mcp add --transport http filone https://app.filone.com/api/mcp
+```
+Then run `/mcp` in Claude Code, choose filone, then Authenticate.
+
+Claude: Customize > Connectors > Add custom connector, name it "Fil One", paste
+the server URL, then Connect and sign in with your Fil One account.
+
+Codex:
+```bash
+codex mcp add filone --url https://app.filone.com/api/mcp
+codex mcp login filone
+```
+
+VS Code:
+```bash
+code --add-mcp '{"name":"filone","type":"http","url":"https://app.filone.com/api/mcp"}'
+```
+Then start filone from the MCP servers list and sign in when VS Code asks.
+
+### Other clients
+
+Other clients can connect with the server URL if they support MCP over
+Streamable HTTP and OAuth sign-in with Client ID Metadata Documents. Fil One
+doesn't offer dynamic client registration, or a static key or token for MCP.
+
+## What the agent can do
+
+The agent acts as you. Fil One checks your role on every request, so a tool your
+role doesn't allow returns an error, and a role change applies from the next
+request. Your email must be verified before you connect.
+
+Fil One doesn't ask you to confirm a tool call. `update_member_role` and
+`remove_member` revoke access keys straight away, without the preview the
+console shows for a role change. Have the agent check with you before it deletes
+anything or changes members.
+
+### Which organization it works in
+
+The agent works in your default organization, normally the one your account
+started with. Switching organizations in the console doesn't change it. Ask the
+agent to run `get_account` to see which organization it is using.
+
+If you belong to more than one, and your client can send custom headers, set the
+`X-Org-Id` header to the ID of the organization you want. The agent then has the
+role you hold there.
+
+### Past due accounts and grace periods
+
+While your account is past due or in a grace period, the tools that read still
+work. `create_bucket`, `delete_bucket`, `get_upload_url`, and `delete_object`
+are refused. The member and invitation tools keep working, including the ones
+that make changes.
+
+After the grace period ends, the server refuses every request until an Owner
+reactivates the account.
+
+### What still needs the console or an API key
+
+- Create, rotate, and delete access keys on the API Keys page. No tool does
+  this, so an agent never receives a key's secret.
+- Use an API key for the AWS CLI, an SDK, or a file over 5 GB, which needs a
+  multipart upload. See Use with an AI Agent.
+
+## Disconnect an agent
+
+Remove the `filone` server from the agent, such as with
+`claude mcp remove filone` in Claude Code.
 
 ---
 

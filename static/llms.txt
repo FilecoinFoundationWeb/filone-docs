@@ -333,6 +333,31 @@ Critical integration notes for developers:
   Object Lock fixed at bucket creation. The console has a shorter version (API
   Keys > Connection details > "Use with an AI agent"), filled in for a chosen
   region; its profile doesn't store the endpoint, so its instructions give it
+  directly.
+- [Connect an Agent with MCP](https://docs.filone.com/sdk/mcp): Fil One's remote
+  MCP server at https://app.filone.com/api/mcp (Streamable HTTP). The agent signs
+  in with the user's Fil One account through OAuth in the browser; no API key or
+  static token. It acts as the user, with their role, checked on every request.
+  Tools: get_account, list_access_keys (no secrets); list_buckets, get_bucket,
+  get_bucket_analytics, create_bucket, delete_bucket (empty only); list_objects,
+  get_download_url, get_upload_url, delete_object (these three return a URL valid
+  for 5 minutes that the agent requests itself; no tool returns object contents;
+  get_upload_url refuses a key that starts or ends with whitespace);
+  get_usage, get_usage_trends, get_activity, list_audit_events; get_bucket_policy,
+  put_bucket_policy, delete_bucket_policy (bucket policies aren't available in
+  eu-west-1 or us-east-1, so these return an error in both); list_members,
+  list_invitations, create_invitation, revoke_invitation, update_member_role,
+  remove_member. Works in the user's default organization unless the client sends
+  an `X-Org-Id` header. Past due or in a grace period: reads and the member and
+  invitation tools work; create_bucket, delete_bucket, get_upload_url and
+  delete_object are refused. After the grace period every request is refused.
+  Needs a verified email. No tool creates, rotates or deletes access keys (use the
+  console); use an API key for the AWS CLI, SDKs and files over 5 GB. Setup for
+  Claude Code (`claude mcp add --transport http filone <url>`, then /mcp >
+  Authenticate), Claude (custom connector), Codex (`codex mcp add filone --url
+  <url>`, `codex mcp login filone`) and VS Code (`code --add-mcp`). Console:
+  "Connect an agent" at the bottom of the sidebar, or API Keys > Connection
+  details > "Connect an agent with MCP"
 
 ## Console
 

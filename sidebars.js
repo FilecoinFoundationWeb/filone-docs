@@ -98,6 +98,7 @@ const sidebars = {
         "sdk/go",
         "sdk/cli",
         "sdk/ai-agents",
+        "sdk/mcp",
       ],
     },
     {
