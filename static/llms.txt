@@ -45,11 +45,16 @@ Critical integration notes for developers:
   On versioned buckets an S3-API delete WITHOUT a version ID places a delete
   marker and prior versions are retained and still billed. The CONSOLE NEVER
   WRITES A DELETE MARKER: a console delete (single or bulk) permanently removes
-  the specific version on the row chosen, even on a versioned bucket
+  the specific version on the row chosen, even on a versioned bucket. Deleting
+  a FOLDER in the console PERMANENTLY removes everything in it, every earlier
+  version and delete marker included, except what retention or a legal hold
+  protects
 - CopyObject / server-side copy is confirmed working in us-east-1, including
   copying a specific version onto the current key to promote it (a version
   restore). In eu-west-1 PLAIN COPY WORKS but the version-id form is NOT YET
-  CONFIRMED; download and re-upload is the fallback. The console has no restore/roll-back button either way
+  CONFIRMED; download and re-upload is the fallback. The console has no
+  restore/roll-back button either way, but its Remove delete marker button
+  undoes a delete
 - Per-object CIDs, deal IDs, and sealing state are NOT exposed — customers
   cannot independently audit an individual object
 - A failed payment (past_due) makes the CONSOLE READ-ONLY from the moment the
@@ -308,8 +313,9 @@ Security, Billing) hold the concepts and code samples.
   organization opens on a Get started page (/get-started) with Create bucket and
   Create API key. A dismissible Free trial banner shows days left and Upgrade.
   PLAN/STORAGE/EGRESS cards (PLAN shown to Owner/Admin only), Usage Trends,
-  Recent Activity. Storage is a periodic point-in-time reading and egress is a
-  rolling 30-day total, not a calendar month. "Est. monthly cost" applies your
+  Recent Activity (Owner/Admin only, from the audit log). Storage is a
+  periodic point-in-time reading and egress is a rolling 30-day total, not a
+  calendar month. "Est. monthly cost" applies your
   plan's per-TB price to the latest reading with the monthly minimum as the
   floor, while the invoice uses AVERAGE storage, so they differ
 - [Console - Buckets](https://docs.filone.com/app/buckets): Bucket list, create form
@@ -323,10 +329,11 @@ Security, Billing) hold the concepts and code samples.
   versioned bucket PERMANENTLY deletes the chosen version (NO delete marker).
   Name, region, versioning, Object Lock and default retention are PERMANENT at
   creation. Upload is single-PUT (5 GB ceiling); the browser shows the first
-  ~1,000 entries; no version restore/promote. Download works on trial; SHARING IS
-  A PAID-PLAN FEATURE (links of 1 hour to 7 days)
-- [Console - API Keys](https://docs.filone.com/app/api-keys): Key list (Status Active
-  or Expired; Permissions as Read/Write/List/Delete badges plus +n; search and
+  ~1,000 entries; no version restore/promote, but a deleted object stays listed
+  as Deleted and Remove delete marker brings it back. Download works on trial;
+  SHARING IS A PAID-PLAN FEATURE (links of 1 hour to 7 days)
+- [Console - API Keys](https://docs.filone.com/app/api-keys): Key list (Status Active,
+  or Expired from the day after the expiry date in UTC; Permissions as Read/Write/List/Delete badges plus +n; search and
   region/status filters from 5 keys; a row opens a details panel with expiry,
   region, buckets and full permissions; multi-select bulk delete) and create
   flow. Region is REQUIRED and a key works only against its own region's
@@ -337,8 +344,9 @@ Security, Billing) hold the concepts and code samples.
   all; Set retention/Set legal hold are Owner-only. Secret shown ONCE (at
   creation or rotation); downloaded .env/.csv files hold it in plain text, so
   delete them and never commit them. ROTATE keeps name, permissions, buckets,
-  region and expiry; the old secret stops working at once. Deleting a key is the
-  revocation and breaks any application using it immediately
+  region and expiry; the old secret stops working at once; an expired key can't
+  be rotated (Rotate is hidden on it). Deleting a key is the revocation and breaks
+  any application using it immediately
 - [Console - Organization](https://docs.filone.com/app/organization): Every account
   starts as a one-person organization with you as Owner. Members, Billing and
   Audit log are in the left sidebar's Organization group; the organization menu
@@ -358,8 +366,11 @@ Security, Billing) hold the concepts and code samples.
 - [Console - Billing](https://docs.filone.com/app/billing): Plan card, usage card,
   payment method, choosing a plan, invoices, "Need help?" panel, opened from the
   sidebar's Organization group. Visible to Owners and Admins; every action is
-  Owner-only. During the trial the status badge reads Active with plan Free
-  trial; manually billed organizations show Billed manually or Custom plan. A
+  Owner-only. The plan card shows a status badge only when the plan needs
+  attention (payment failed, grace period, canceled); manually billed
+  organizations show Billed manually or Custom plan. A promo discount shows
+  beside the rate, and a monthly percentage discount lowers the rate shown;
+  none shows once canceled or in grace. A
   FAILED PAYMENT makes the console read-only. An Owner can Reactivate a canceled
   subscription ("Your data is still here"). "Choose your plan": Pay as you go
   ($5.99/TB/month, $5.99 minimum) or Business plan (custom pricing, 1, 3, or
