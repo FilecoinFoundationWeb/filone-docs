@@ -26,13 +26,13 @@ Your secret key is displayed **once** at creation time. Store it securely. If yo
 
 ## Creating an API key
 
-Create keys in the console under **API Keys** → **Create new key**. Pick the **Region** carefully: a key only authenticates against its own region's endpoint, and a key created in the wrong region fails with `403`, the most common first-run mistake. See [Creating an API key](/security/api-keys#creating-an-api-key) for the steps and what each permission allows.
+Create keys in the console under **API Keys** → **Create new key**. Choose the region carefully in the **Region(s)** field: a key only authenticates against its own region's endpoint, and a key created in the wrong region fails with `403`, the most common first-run mistake. See [Creating an API key](/security/api-keys#creating-an-api-key) for the steps and what each permission allows.
 
 You can create multiple API keys per account. A key can only carry permissions your role in the organization holds, and Read only members cannot create keys. See [API Keys](/security/api-keys) for details on configuring key permissions.
 
 ## Revoking an API key
 
-Go to **API Keys** in the left menu, find the key, open its **⋯** action menu, and choose **Delete**. Deletion is forwarded to the regional storage operator; the key stops working once that change propagates, so rotate any dependent credentials rather than assuming an exact cut-off instant.
+Go to **API Keys** in the left menu, find the key, open its **⋯** action menu, and choose **Delete**. The key stops working once the deletion reaches the key's region, so rotate any dependent credentials rather than assuming an exact cut-off instant.
 
 ## Configuring your client
 

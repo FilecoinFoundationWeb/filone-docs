@@ -61,11 +61,11 @@ Two tabs follow:
 
 ### Browsing objects
 
-The object table shows **Name**, **Size**, and **Last Modified**, plus **Version** and **Status** columns when versioning is enabled. Keys containing `/` are grouped into folder rows you can click into, with a breadcrumb to walk back out.
+The object table shows **Name**, **Size**, and **Last modified**. Keys containing `/` are grouped into folder rows you can click into, with a breadcrumb to walk back out.
 
-On a versioned bucket, a key with more than one version gets an expander and an *n* **versions** pill. Expanding shows the older versions, badged **Latest** for the current one and **Delete marker** where a delete marker sits on top.
+On a versioned bucket, a key with more than one version gets an expander and an *n* **versions** pill. Expanding lists the older versions by version ID. A **Deleted** badge marks a delete marker, whether it is the current version or one in the history.
 
-Per-row icon buttons download, share, or delete a single object. A checkbox on each row, and on the header, lets you select several at once. See [Deleting objects](#deleting-objects).
+Each object row has a **Download** button and a **⋯** menu with **Share link** and **Delete**. A delete marker's row has a single **Remove delete marker** button instead. A checkbox on each row, and on the header, lets you select several at once. See [Deleting objects](#deleting-objects).
 
 :::note Large buckets
 The browser shows the first page of results, around 1,000 entries. When there are more, an amber **Showing the first** *n* notice appears, and selecting and deleting apply only to the objects listed. The count on the **Objects (N)** tab then comes from your bucket analytics, a daily reading that can lag recent changes, so expect it to be higher than the number of rows in view. Use the AWS CLI or an SDK to page through a full listing, or [Empty bucket](#emptying-a-bucket) to remove everything. See [Objects](/storage/objects).
@@ -141,15 +141,23 @@ Beside the cards, or below them on a narrow screen, **API access** gives an AWS 
 
 **Download** is available on each row in the object list, in the object panel, and beside the title on the object detail page. It works on any plan, including the trial.
 
-**Share**, on a row, in the object panel, or on the object detail page, generates a link anyone can open without an API key. Choose an expiry of **1 hour**, **24 hours** (the default), **3 days**, or **7 days**, then **Generate link**.
+**Share link** in a row's **⋯** menu, or **Share** in the object panel or beside the title on the object detail page, generates a link anyone can open without an API key. Choose an expiry of **1 hour**, **24 hours** (the default), **3 days**, or **7 days**, then **Generate link**.
 
-Sharing is a paid-plan feature. During the trial the Share button is disabled, with a tooltip pointing to an upgrade.
+Sharing is a paid-plan feature. During the trial the row's menu item reads **Share link (paid plans)** and is disabled, and **Share** in the panel and on the detail page is disabled with a tooltip pointing to an upgrade.
 
 ## Deleting objects
 
-Click the trash icon on a row or in the object panel, or **Delete** in the **⋯** menu on the object detail page, and confirm.
+Choose **Delete** from a row's **⋯** menu, click **Delete** in the object panel, or choose **Delete** from the **⋯** menu on the object detail page, and confirm.
 
-To delete several at once, tick their checkboxes. A bar shows *n* **selected** with **Clear** and **Delete**. Ticking a folder row selects everything under it, and the header checkbox selects everything at the current level.
+On a delete marker's row, **Remove delete marker** deletes the marker. No object data is deleted, and if the marker was the current version, the version before it becomes current again.
+
+To delete several at once, tick their checkboxes. A bar shows *n* **selected** with **Clear** and **Delete**. The header checkbox selects every row on the current page, folders included.
+
+A selection that includes a folder opens a dialog that names the folders. Objects selected along with them are deleted in the same step, each losing only the version on its row. The dialog shows progress, and the deletion keeps running if you close it.
+
+:::danger Deleting a folder permanently deletes everything in it
+It removes every object in the folder, with every earlier version and delete marker, except what retention or a legal hold protects. It can't be undone, and versioning doesn't protect you.
+:::
 
 :::warning Deleting from a row is permanent, including on versioned buckets
 A row's delete removes the specific version on that row. It does not write a delete marker. On a versioned bucket, deleting the row for the current version permanently removes that version, and the earlier versions are left as they are.
@@ -161,7 +169,7 @@ In the object panel and on the object detail page, **Delete** acts on the versio
 - On the latest version of an object in a versioned bucket, it places a delete marker. The object shows as **Deleted** in the object list, and its earlier versions stay in its history. See [Versioning](/storage/versioning#delete-markers).
 - In a bucket without versioning, it permanently deletes the object.
 
-To bring the object back, click **Remove delete marker**, the trash button on its row in the object list. No data is deleted, and the version before the marker becomes current again.
+To bring the object back, click **Remove delete marker** on its row in the object list.
 
 An object under an active retention period or legal hold is protected, and attempting to delete it returns that protection as an error. See [Object Lock](/storage/object-lock).
 
