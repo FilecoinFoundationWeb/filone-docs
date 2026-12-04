@@ -41,8 +41,8 @@ Every fact you change also goes into `static/llms.txt` and `static/llms-full.txt
 | Check | Catches | Doesn't catch |
 |---|---|---|
 | `npm run build` | MDX syntax errors, bad frontmatter, broken internal links (`onBrokenLinks: "throw"`) | Raw `<a href>` links in HTML card grids. Docusaurus doesn't check those. |
-| `scripts/check-mirrors.mjs` | A page added, renamed or removed without its `llms.txt` link and `llms-full.txt` section; mirror links to pages that no longer exist | A fact that differs between a page and its mirror |
-| `scripts/check-snippets.mjs` | Python, JS, Go, Bash and JSON snippets that don't parse; untagged code blocks; values that look like real access keys | Whether a snippet works against Fil One |
+| `scripts/check-mirrors.mjs` | A page added, renamed or removed without its `llms.txt` link and `llms-full.txt` section; mirror links to pages that no longer exist; `llms-full.txt` sections for retired pages | A fact that differs between a page and its mirror |
+| `scripts/check-snippets.mjs` | Python, JS, Go, Bash and JSON snippets that don't parse; untagged or unclosed code blocks; values that look like real access keys | Whether a snippet works against Fil One |
 | `mirror-impact.yaml` | A PR that changes `docs/**` without updating both mirrors and gives no reason | Whether the reason is right |
 
 To opt a deliberate fragment out of the snippet check, add `nocheck` to its fence (`` ```python nocheck ``) and explain the fragment in the surrounding text.

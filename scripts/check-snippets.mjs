@@ -49,6 +49,8 @@ function extractBlocks(file) {
       open.body.push(line);
     }
   });
+  // A fence still open at end of file: report it rather than dropping the block unchecked.
+  if (open) blocks.push({ ...open, code: open.body.join("\n"), unclosed: true });
   return blocks;
 }
 
@@ -92,7 +94,8 @@ const checkers = {
 // Credential-shaped values. AWS's documented example values contain "EXAMPLE".
 const SECRET_PATTERNS = [
   [/\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, "AWS-style access key ID"],
-  [/(secret[_-]?access[_-]?key|aws_secret_access_key|secretAccessKey)\s*[:=]\s*["']?([A-Za-z0-9/+]{40})\b/gi, "40-char secret key"],
+  // The optional quote after the name covers quoted keys, as in JSON: "secretAccessKey": "...".
+  [/(secret[_-]?access[_-]?key|aws_secret_access_key|secretAccessKey)["']?\s*[:=]\s*["']?([A-Za-z0-9/+]{40})\b/gi, "40-char secret key"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, "private key"],
 ];
 
@@ -105,6 +108,7 @@ for (const file of files) {
   const rel = relative(ROOT, file);
   for (const b of extractBlocks(file)) {
     const where = `${rel}:${b.line}`;
+    if (b.unclosed) errors.push(`${where}  code block is never closed (add the closing fence)`);
     if (!b.lang) errors.push(`${where}  code block has no language tag (use \`text\` for plain output)`);
     for (const [re, what] of SECRET_PATTERNS) {
       for (const m of b.code.matchAll(re)) {

@@ -6,12 +6,14 @@
 //   llms-full.txt.
 // - Every docs.filone.com page URL in either mirror points at a page that exists
 //   (or at a redirect in vercel.json).
+// - Every "Source:" section in llms-full.txt belongs to a current page; a
+//   redirect doesn't count there.
 //
 // It cannot tell whether a *fact* inside a page and its mirror agree; that is
 // what the PR checklist and review are for (see CONTRIBUTING.md).
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, posix } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const HOST = "https://docs.filone.com";
@@ -28,8 +30,11 @@ function routeOf(file) {
   const fm = src.match(/^---\n([\s\S]*?)\n---/);
   if (fm && /^draft:\s*true/m.test(fm[1])) return null;
   const slug = fm?.[1].match(/^slug:\s*["']?([^"'\n]+)/m)?.[1].trim();
-  if (slug) return slug.startsWith("/") ? slug : "/" + slug;
-  return "/" + relative(join(ROOT, "docs"), file).replace(/\.mdx?$/, "").replace(/(^|\/)index$/, "");
+  const rel = relative(join(ROOT, "docs"), file);
+  // Docusaurus resolves a slug without a leading "/" against the page's folder:
+  // docs/sdk/guide.mdx with `slug: example` is published at /sdk/example.
+  if (slug) return slug.startsWith("/") ? slug : posix.join("/", posix.dirname(rel), slug);
+  return "/" + rel.replace(/\.mdx?$/, "").replace(/(^|\/)index$/, "");
 }
 
 const norm = (u) => (u.replace(/[#?].*$/, "").replace(/\/+$/, "") || "/");
@@ -47,6 +52,11 @@ const errors = [];
 for (const [route, file] of pages) {
   if (!linked.has(route)) errors.push(`${file}: no link to ${HOST}${route} in static/llms.txt`);
   if (!sources.has(route)) errors.push(`${file}: no "Source: ${HOST}${route}" section in static/llms-full.txt`);
+}
+// A section's Source: must be a current page. A redirect isn't enough: it would
+// let llms-full.txt keep serving a retired page's content.
+for (const route of sources) {
+  if (!pages.has(route)) errors.push(`static/llms-full.txt: section "Source: ${HOST}${route}" is not a current docs page; remove the section`);
 }
 const assets = new Set(["/llms.txt", "/llms-full.txt", "/sitemap.xml", "/robots.txt"]);
 for (const [name, text] of [["static/llms.txt", llms], ["static/llms-full.txt", full]]) {
