@@ -67,9 +67,11 @@ On a versioned bucket, a key with more than one version gets an expander and an 
 
 Each object row has a **Download** button and a **⋯** menu with **Share link** and **Delete**. A delete marker's row has a single **Remove delete marker** button instead. A checkbox on each row, and on the header, lets you select several at once. See [Deleting objects](#deleting-objects).
 
-:::note Large buckets
-The browser shows the first page of results, around 1,000 entries. When there are more, an amber **Showing the first** *n* notice appears, and selecting and deleting apply only to the objects listed. The count on the **Objects (N)** tab then comes from your bucket analytics, a daily reading that can lag recent changes, so expect it to be higher than the number of rows in view. Use the AWS CLI or an SDK to page through a full listing, or [Empty bucket](#emptying-a-bucket) to remove everything. See [Objects](/storage/objects).
-:::
+A folder lists 100 entries at a time, sub-folders included. When it holds more, **Previous** and **Next** buttons appear under the table with the range in view, such as **Showing 101–200**. Listings do not report a total, so there is no page count. On a versioned bucket every version counts toward the 100, so a page of objects with long histories shows fewer rows.
+
+To find objects in a folder, type the start of a name in the **Name starts with…** box above the table. The folder narrows to the names that start with it, across all of its pages. Matching is case-sensitive and stays at the open folder's level, so to find an object inside a sub-folder, open the sub-folder or type its path, such as `photos/rep`. Opening another folder clears the search.
+
+The count on the **Objects (N)** tab comes from your bucket analytics, a daily reading that can lag recent changes. When the whole bucket fits on one page with no folders, the tab counts the listed objects instead.
 
 ## Uploading
 
@@ -151,7 +153,7 @@ Choose **Delete** from a row's **⋯** menu, click **Delete** in the object pane
 
 On a delete marker's row, **Remove delete marker** deletes the marker. No object data is deleted, and if the marker was the current version, the version before it becomes current again.
 
-To delete several at once, tick their checkboxes. A bar shows *n* **selected** with **Clear** and **Delete**. The header checkbox selects every row on the current page, folders included.
+To delete several at once, tick their checkboxes. A bar shows *n* **selected** with **Clear** and **Delete**. The header checkbox selects every row on the current page, folders included. A selection covers one page, so moving to another page clears it.
 
 A selection that includes a folder opens a dialog that names the folders. Objects selected along with them are deleted in the same step, each losing only the version on its row. The dialog shows progress, and the deletion keeps running if you close it.
 

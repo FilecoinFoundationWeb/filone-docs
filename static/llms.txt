@@ -353,10 +353,13 @@ Security, Billing) hold the concepts and code samples.
   previews images, video, audio and text, and loads version history for the
   object itself, so it shows on a direct link.
   Name, region, versioning, Object Lock and default retention are PERMANENT at
-  creation. Upload is single-PUT (5 GB ceiling); the browser shows the first
-  ~1,000 entries; no version restore/promote, but a deleted object stays listed
-  as Deleted and Remove delete marker brings it back. Download works on trial;
-  SHARING IS A PAID-PLAN FEATURE (links of 1 hour to 7 days)
+  creation. Upload is single-PUT (5 GB ceiling); the browser pages each folder
+  100 entries at a time (Previous/Next); a "Name starts with" search narrows
+  the open folder by name prefix (case-sensitive, that folder's level only);
+  bulk select is per page and includes folders; no version restore/promote,
+  but a deleted object stays listed as Deleted and Remove delete marker brings
+  it back. Download works on trial; SHARING IS A PAID-PLAN FEATURE (links of
+  1 hour to 7 days)
 - [Console - API Keys](https://docs.filone.com/app/api-keys): Key list (Status Active,
   or Expired from the day after the expiry date in UTC; Permissions as Read/Write/List/Delete badges plus +n; search and
   region/status filters from 5 keys; a row opens a details panel with expiry,
