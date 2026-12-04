@@ -85,7 +85,7 @@ A 403 from `PutBucketPolicy`, `PutBucketAcl`, `PutBucketLifecycleConfiguration`,
 | Object Lock headers on `PutObject` | ✅ Supported | ✅ Supported | Set retention or a legal hold at upload with `x-amz-object-lock-mode`, `x-amz-object-lock-retain-until-date`, and `x-amz-object-lock-legal-hold`. Needs a key with the **Set retention** and **Set legal hold** permissions. Without these headers, the bucket's default retention applies. |
 | `GetObjectAttributes` | ❌ Not supported (`AccessDenied`) | ❌ Not supported | Use `HeadObject` for size, ETag, and metadata instead. |
 | `GetObjectAcl`, `PutObjectAcl` | ❌ Not supported (`AccessDenied`, including on objects uploaded with a canned-ACL header) | ❌ Not supported | The ACL model is not implemented. See [ACLs](#acls). |
-| `GetObjectTagging`, `PutObjectTagging` | ❌ Not supported (`AccessDenied`) | ❌ Not supported | Object tagging is not implemented. Tags sent with an upload in the `x-amz-tagging` header don't make the upload fail, but they can't be read back. |
+| `GetObjectTagging`, `PutObjectTagging` | ❌ Not supported (`AccessDenied`) | ⚠️ Not yet confirmed | Object tagging is not implemented in `eu-west-1`. In both regions, tags sent with an upload in the `x-amz-tagging` header don't make the upload fail. |
 | `RestoreObject` | Not applicable | Not applicable | Fil One has a single storage class. There are no archival tiers to restore from. |
 | `SelectObjectContent` | ❌ Not planned | ❌ Not planned | S3 Select is not planned. |
 
@@ -234,7 +234,7 @@ Fil One is S3-compatible, not an S3 clone. A few behaviors differ:
 |----------|--------|---------|
 | Versioning | Configurable — can be enabled, suspended, or left off per bucket. | Opt-in at bucket creation. Once enabled, cannot be suspended or disabled. No restore/roll-back from the dashboard; achievable via the API in `us-east-1` using `CopyObject`. |
 | Server-side copy | `CopyObject` supported. | Confirmed working in `us-east-1`. In `eu-west-1` plain copy works, but the version-id form (promoting an old version) is unverified. |
-| ETags | For single-part uploads, the ETag is the MD5 checksum of the content. | Same in `us-east-1`. In `eu-west-1`, ETags aren't MD5 checksums of the content, so check integrity with your own checksum. For rclone, set `upload_cutoff = 0`. |
+| ETags | For single-part uploads, the ETag is the MD5 checksum of the content. | Same in `us-east-1`. In `eu-west-1`, the ETag is a checksum of the object as stored, after encryption, so it doesn't match a checksum of your content. Check integrity with your own checksum. For rclone, set `upload_cutoff = 0`. |
 | Encryption | Optional and configurable. Off by default for older buckets. | Always on. Cannot be disabled. Keys are held by Fil One's storage provider for that region; no customer-managed keys. |
 | Bucket management | `CreateBucket` and `DeleteBucket` supported via API. Requires an empty bucket to delete. | Supported via API in `us-east-1`; in `eu-west-1` buckets are managed through the dashboard only. |
 | IAM and policies | Full IAM with users, roles, and bucket policies. | No IAM users, roles, or bucket policies on the S3 API. Access is controlled by each access key's permissions and bucket scope. The console has organizations with member roles: see [Organization](/app/organization#roles-and-permissions). |

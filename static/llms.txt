@@ -225,7 +225,8 @@ Critical integration notes for developers:
   DeleteObject, ListObjectsV2, multipart, presigned URLs supported; conditional
   writes (If-None-Match, If-Match) and Object Lock headers on PutObject
   supported in both regions; max-keys must be 1,000 or less in us-east-1;
-  eu-west-1 ETags aren't MD5 checksums of the content; bucket
+  eu-west-1 ETags are checksums of the encrypted object, not of the content;
+  bucket
   configuration calls such as PutBucketVersioning, PutBucketObjectLockConfiguration
   and Get/PutBucketEncryption not available to access keys; bucket policies,
   lifecycle rules and IAM users/roles not supported on the S3 API, each with a
