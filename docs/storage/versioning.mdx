@@ -18,7 +18,7 @@ When you upload `reports/q1.pdf` for the first time, Fil One creates version `v1
 
 This behavior applies to all objects in versioned buckets.
 
-:::warning Deleting from a row in the dashboard removes a version permanently
+:::warning Deleting from a row in the console removes a version permanently
 A row's delete, one at a time or in bulk, permanently deletes the specific version on that row and writes no delete marker. Deleting the current version's row removes that version, and the earlier versions are left as they are. **Delete** in the object panel or on the object detail page places a delete marker when you are viewing the latest version, and removes only that version when you are viewing an older one. **Empty bucket** removes every version and delete marker in the bucket. See [Deleting objects](/app/buckets#deleting-objects).
 :::
 
@@ -94,7 +94,7 @@ Every version is a full copy of the object and is billed as stored storage. If y
 
 ## Going back to a previous version
 
-The Fil One **dashboard** has no restore, roll-back, or "make current" button — you can list, download, and delete prior versions there, but not promote one to current. It can undo a delete, though: **Remove delete marker** on a deleted object's row makes the version before the marker current again.
+The Fil One **console** has no restore, roll-back, or "make current" button — you can list, download, and delete prior versions there, but not promote one to current. It can undo a delete, though: **Remove delete marker** on a deleted object's row makes the version before the marker current again.
 
 :::info Region-dependent
 Promoting a version to current with `CopyObject` is confirmed working in `us-east-1`. This has not yet been confirmed in `eu-west-1` — use the download-and-reupload method there instead.
