@@ -2076,55 +2076,56 @@ See [Trial & Billing](https://docs.filone.com/billing/trial) for pricing details
 
 Source: https://docs.filone.com/app/dashboard
 
-The **Dashboard** is the home page of the console at [app.filone.com](https://app.filone.com), reached from **Dashboard** at the top of the sidebar. It summarises your plan, usage, and recent activity. A **New bucket** button sits in the header. During the trial, a **Free trial** banner shows the days left and an **Upgrade** button. You can dismiss it with its **×** button.
+The **Dashboard** is the home page of the console at [app.filone.com](https://app.filone.com), reached from **Dashboard** at the top of the sidebar. It shows what needs your attention, your usage, your buckets, and how to connect. A **New bucket** button sits in the header. During the trial, the sidebar shows the days left and an **Upgrade** button.
 
 For sign-in methods, email verification, two-factor authentication, and passkeys, see [Account Security](https://docs.filone.com/security/account-security).
 
 ## Get started
 
-A new organization opens on a **Get started** page instead of the Dashboard, because its Dashboard would be all zeros. The page offers **Create bucket** and **Create API key**, which change to **Create another bucket** and **Create another key** once you have one. Below them, **Explore more** links to inviting your team, these docs, and the Fil One team. The page stays at `/get-started` if you want to come back to it.
+Right after you create an organization, the console opens a **Get started** page with **Create bucket** and **Create API key**. It stays at `/get-started` if you want to come back to it.
 
-## Plan, storage, and egress
+## Needs attention
 
-Three cards sit below the header. The **PLAN** card is only shown to roles that can view billing (Owner and Admin), so other roles see just the storage and egress cards. See [Roles and permissions](https://docs.filone.com/app/organization#roles-and-permissions).
+When something needs action, up to three rows appear at the top, most urgent first:
 
-- **PLAN** shows your plan name and a status badge (**Active**, **Past Due**, **Grace Period**, **Canceled**, or **No plan**). During the trial the badge counts down as *n* **days left**, and hovering it shows the exact expiry time. The footer link goes to Billing.
-- **STORAGE** shows how much you are storing. On the trial it adds a **/ 1 TB** suffix and a progress bar. On a paid plan with a per-TB rate it instead shows an **Est. monthly cost** row.
-- **EGRESS** shows your egress. On the trial it adds a **/ 2 TB** suffix and a progress bar. On a paid plan it reads **No egress fees · unlimited**.
+- **Payment failed**: uploads are paused until it is paid.
+- **Trial ending**: three days or fewer are left.
+- **Trial cap nearing**: storage or egress is at 80% of its cap. At the egress cap (2 TB) the account is disabled; at the storage cap (1 TB) uploads stop.
+- **API keys expiring** within the week.
 
-Below those, a strip shows your **BUCKETS**, **OBJECTS**, and **API KEYS** totals, with **View all** links for buckets and API keys.
+Each row has a button to fix it. Roles that can't manage billing are asked to contact an organization owner instead.
 
-Info: How to read these numbers
+## Setup
+
+Until your organization uploads its first object, a card walks you through three steps: create a bucket, create an API key, and upload your first object. It also links to inviting your team and these docs.
+
+## Usage
+
+The **Usage** card shows your **Storage** (the latest reading) and **Egress** (the last 30 days). Click either to chart it over 7 or 30 days. During the trial, each shows progress toward its cap.
+
+The header shows your plan and, for roles that can view billing, **Estimated this month**. **View billing** opens [Billing](https://docs.filone.com/app/billing).
+
+:::info How to read these numbers
 **Sizes are decimal.** 1 GB means 1,000,000,000 bytes and 1 TB means 1,000 GB, matching how your usage is billed. See [Usage](https://docs.filone.com/billing/usage).
 
 **Storage is the most recent reading**, sampled periodically rather than live, so a change you just made may take a little while to appear.
 
 **Egress is a rolling 30-day total** rather than a calendar-month figure, so it moves with the trailing month instead of resetting on the 1st.
 
-**Est. monthly cost is a guide.** It applies your plan's per-TB price to your latest storage reading, with your monthly minimum as the floor. It is not shown when your plan has no per-TB rate. Your invoice is calculated from your average storage across the month, so expect the two to differ. See [Pricing](https://docs.filone.com/billing/pricing).
+**Estimated this month is a guide.** It applies your plan's per-TB price to your latest storage reading, with your monthly minimum as the floor. Your invoice is calculated from your average storage across the month, so expect the two to differ. See [Pricing](https://docs.filone.com/billing/pricing).
+:::
 
-## Usage Trends
+## Buckets
 
-**Usage Trends** charts your history over a **7 days** or **30 days** window, defaulting to 7. **Storage** is an area chart, and the figure above it is the most recent reading. **Egress** is a bar chart, and the figure above it is the total egress across the window.
+Your five newest buckets, with region, size, and object count. **View all** opens [Buckets](https://docs.filone.com/app/buckets).
 
-Each point is a daily reading. Days without a reading are plotted as zero, so a gap in the data appears as a dip to zero.
+## Organization activity
 
-## Recent Activity
+The five most recent bucket and key changes (created, deleted, rotated) from the last 90 days. Owners and Admins see this card, and **View audit log** opens the [audit log](https://docs.filone.com/app/organization#audit-log). Object uploads are not included.
 
-**Recent Activity** lists your organization's five most recent bucket and key changes, each with a relative timestamp such as `5m ago` or `2d ago`. It shows to Owners and Admins, and **View all** opens the [audit log](https://docs.filone.com/app/organization#audit-log), which the feed is drawn from. Members and Read-only members don't see the card.
+## Connect
 
-Each row shows the resource name with a **bucket** or **key** badge and what happened:
-
-| Label | Meaning |
-|-------|---------|
-| **Created** | A bucket or key was created |
-| **Deleted** | A bucket or key was deleted |
-| **Rotated** | A key was given a new Access Key ID and secret |
-| **Created outside the console** | A bucket was created without the console, for example with the S3 API |
-
-A bucket deleted with the S3 API has no row: once it's gone, the console has no record of it. Object-level events are not included, so open a bucket to confirm an upload.
-
-The feed covers the last 90 days, the audit log's retention. An organization with buckets or keys but no changes in that window sees **No recent activity**. One with no buckets or keys yet sees **No activity yet** and a **Create bucket** button.
+Pick a region to copy its **S3 endpoint** and **Region code**, which any S3-compatible client needs along with an API key. **View all** opens [API Keys](https://docs.filone.com/app/api-keys).
 
 ## Account state banners
 
@@ -2811,7 +2812,7 @@ The **Organizations** section lists every organization you belong to, with your 
 **Marketing emails** ("Receive updates about new features") is a working toggle. It reflects your current subscription status, is off until you turn it on, and saves as soon as you flip it.
 
 Note: Keep an eye on the trial caps
-There is no notification setting for uploads or storage limits. Keep an eye on the usage cards on the [Dashboard](https://docs.filone.com/app/dashboard), which show your storage and egress against the trial caps. This is worth doing during the trial, where reaching a cap changes what the account can do. See [Usage](https://docs.filone.com/billing/usage).
+There is no notification setting for uploads or storage limits. The [Dashboard](https://docs.filone.com/app/dashboard) shows your storage and egress against the trial caps, and flags either one at 80%. This is worth doing during the trial, where reaching a cap changes what the account can do. See [Usage](https://docs.filone.com/billing/usage).
 
 ## Security
 
