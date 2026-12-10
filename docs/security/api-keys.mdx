@@ -1,6 +1,6 @@
 ---
 title: API Keys
-description: Creating, configuring, and managing API keys in Fil One.
+description: Permissions, region scope, bucket scope, expiry, rotation and revocation of Fil One API keys.
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,7 +10,7 @@ API keys authenticate your requests to the Fil One S3 API. Each key consists of 
 
 ## Creating an API key
 
-1. Go to **API Keys** in the left sidebar of the console.
+1. Go to **API Keys** in the sidebar of the console.
 2. Click **Create new key** (this opens a dedicated page).
 3. Give the key a descriptive name (e.g., `production-backend`, `ci-pipeline`). Names are limited to 64 characters (letters, numbers, spaces, and `_ - .`), and names starting with `filone-console` (in any capitalization) are reserved.
 4. Choose the key's **region** (see [Region scope](#region-scope)). It is pre-set to `eu-west-1`, and it is fixed for the life of the key.
@@ -124,7 +124,7 @@ Expiring keys are useful for:
 
 ## Viewing and managing keys
 
-Go to **API Keys** in the left sidebar to see your keys. The list shows:
+Go to **API Keys** in the sidebar to see your keys. The list shows:
 
 | Column | Description |
 |--------|-------------|
@@ -133,7 +133,7 @@ Go to **API Keys** in the left sidebar to see your keys. The list shows:
 | Buckets | Which buckets the key can access (all, or a specific set) |
 | Permissions | The object permissions as badges, and a **+***n* badge for the rest |
 | Created by | Who created the key, and who rotated it and when. Shown when your organization has more than one member |
-| Status | **Active**, or **Expired** once the expiry date has passed |
+| Status | **Active**, or **Expired** from the day after the expiry date (UTC) |
 
 Click a key's row to see its expiry date, region, buckets, and full permissions. The console doesn't show when a key was last used, so name keys after what uses them. You cannot view the Secret Access Key after creation. See [API Keys in the console](/app/api-keys#the-key-list) for search, filters, and deleting several keys at once.
 
@@ -147,7 +147,7 @@ Rotation gives a key a new Access Key ID and Secret Access Key and keeps everyth
 
 The old secret stops working as soon as the new one is issued, so update your applications right away. If the old key couldn't be revoked, the console tells you it is still active; delete it from the list yourself.
 
-You can't rotate an expired key; create a new one instead. **Rotate** only appears on keys your current role could still create.
+You can't rotate an expired key, so **Rotate** isn't offered on it; delete it and create a new one instead. **Rotate** only appears on keys your current role could still create.
 
 To move an application onto a key with different permissions or buckets, create the new key, switch the application over, then delete the old key.
 
@@ -164,6 +164,6 @@ Find the key in **API Keys**, open its **⋯** action menu, and choose **Delete*
 - **Rotate keys periodically.** Use **Rotate** on the key, then update your application with the new credentials. See [Rotating a key](#rotating-a-key).
 - **Revoke keys immediately** if you suspect compromise, and rotate anything that depended on them. Treat revocation as effective quickly rather than assuming a precise cut-off instant.
 - **Never hardcode credentials** in source code. Use environment variables or a secrets manager, and keep downloaded `.env` and `.csv` credential files out of version control.
-- **Don't paste keys into AI tools.** Give a coding agent its own narrowly scoped key in a named profile instead.
+- **Don't paste keys into AI tools.** Give a coding agent its own narrowly scoped key in a named profile instead. See [Use with an AI Agent](/sdk/ai-agents).
 
 See [Authentication](/security/authentication) for how to configure your S3 client with your API keys.

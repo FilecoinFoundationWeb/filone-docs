@@ -1,15 +1,15 @@
 ---
 title: Dashboard
-description: What the Fil One dashboard home page shows, and how to read its usage figures.
+description: What the Dashboard, the Fil One console's home page, shows, and how to read its usage figures.
 ---
 
-The dashboard at [app.filone.com](https://app.filone.com) is the home page of the console, reached from **Dashboard** at the top of the left sidebar. It summarises your plan, usage, and recent activity. A **New bucket** button sits in the header. During the trial, a **Free trial** banner shows the days left and an **Upgrade** button. You can dismiss it with its **×** button.
+The **Dashboard** is the home page of the console at [app.filone.com](https://app.filone.com), reached from **Dashboard** at the top of the sidebar. It summarises your plan, usage, and recent activity. A **New bucket** button sits in the header. During the trial, a **Free trial** banner shows the days left and an **Upgrade** button. You can dismiss it with its **×** button.
 
 For sign-in methods, email verification, two-factor authentication, and passkeys, see [Account Security](/security/account-security).
 
 ## Get started
 
-A new organization opens on a **Get started** page instead of the dashboard, because its dashboard would be all zeros. The page offers **Create bucket** and **Create API key**, which change to **Create another bucket** and **Create another key** once you have one. Below them, **Explore more** links to inviting your team, these docs, and the Fil One team. The page stays at `/get-started` if you want to come back to it.
+A new organization opens on a **Get started** page instead of the Dashboard, because its Dashboard would be all zeros. The page offers **Create bucket** and **Create API key**, which change to **Create another bucket** and **Create another key** once you have one. Below them, **Explore more** links to inviting your team, these docs, and the Fil One team. The page stays at `/get-started` if you want to come back to it.
 
 ## Plan, storage, and egress
 
@@ -39,13 +39,24 @@ Each point is a daily reading. Days without a reading are plotted as zero, so a 
 
 ## Recent Activity
 
-**Recent Activity** lists your five most recent events, each with a relative timestamp such as `5m ago` or `2d ago`.
+**Recent Activity** lists your organization's five most recent bucket and key changes, each with a relative timestamp such as `5m ago` or `2d ago`. It shows to Owners and Admins, and **View all** opens the [audit log](/app/organization#audit-log), which the feed is drawn from. Members and Read-only members don't see the card.
 
-The feed currently covers bucket and key creation. Each row shows the resource name with a **bucket** or **key** badge and the label **Created**. Object-level events are not included yet, so open a bucket to confirm an upload rather than looking for it here. With no activity yet the card reads **No activity yet** and offers a **Create bucket** button.
+Each row shows the resource name with a **bucket** or **key** badge and what happened:
+
+| Label | Meaning |
+|-------|---------|
+| **Created** | A bucket or key was created |
+| **Deleted** | A bucket or key was deleted |
+| **Rotated** | A key was given a new Access Key ID and secret (see [Rotating a key](/app/api-keys#rotating-a-key)) |
+| **Created outside the console** | A bucket was created without the console, for example with the S3 API |
+
+A bucket deleted with the S3 API has no row: once it's gone, the console has no record of it. Object-level events are not included, so open a bucket to confirm an upload.
+
+The feed covers the last 90 days, the audit log's retention. An organization with buckets or keys but no changes in that window sees **No recent activity**. One with no buckets or keys yet sees **No activity yet** and a **Create bucket** button.
 
 ## Account state banners
 
-When your account is restricted, a banner appears above the page on every screen, not just the dashboard:
+When your account is restricted, a banner appears above the page on every screen, not just the Dashboard:
 
 | Situation | What the banner says |
 |-----------|----------------------|

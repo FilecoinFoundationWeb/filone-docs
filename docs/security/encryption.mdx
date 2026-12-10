@@ -7,9 +7,9 @@ Fil One encrypts all data by default. There is nothing to configure — encrypti
 
 ## Encryption at rest
 
-All objects stored in Fil One are encrypted at rest. Encryption is applied automatically when data is written and decrypted automatically when data is read. You do not need to set any headers or configure any options, and it cannot be disabled.
+All objects stored in Fil One are encrypted at rest with AES-256. Encryption is applied automatically when data is written and decrypted automatically when data is read. You do not need to set any headers or configure any options, and it cannot be disabled.
 
-Encryption is performed by the S3 storage gateway for the region your bucket lives in, not by the Fil One console. This applies to all objects in all buckets, with no exceptions.
+Encryption is performed by the storage infrastructure in your bucket's region, not by the Fil One console. This applies to all objects in all buckets, with no exceptions.
 
 **Do not send encryption headers.** Fil One applies its own server-side encryption, and you cannot request a specific mode. Uploads specifying `ServerSideEncryption: aws:kms` (SSE-KMS) are **rejected in both regions**: with `InvalidRequest` in `us-east-1`, and with `AccessDenied` or `InvalidRequest` in `eu-west-1` depending on the operation (`PutObject`, `CopyObject`, and `CreateMultipartUpload` are all affected). SSE-C headers are rejected in `eu-west-1`; this is not yet confirmed in `us-east-1`, so don't send them there either. Omit encryption headers entirely: encryption is applied either way.
 
@@ -23,12 +23,17 @@ This applies to all API operations, including uploads, downloads, presigned URLs
 
 ## Key management
 
-Encryption keys are held by the **regional storage operator** that fulfils storage for your bucket's region, not by Fil One and not by you. You do not supply or manage encryption keys, and there is no customer-managed-key option.
+Encryption keys are held by **Fil One's storage provider for your bucket's region**, not by Fil One and not by you. You do not supply or manage encryption keys, and there is no customer-managed-key option.
 
-If your compliance requirements depend on the specific cipher in use, or on who holds key material for a given region, [contact support](/app/support) — those details are set by the regional operator rather than by Fil One.
+If your compliance requirements depend on who holds key material for a given region, [contact support](/app/support). That is set by the region's storage provider rather than by Fil One. For certifications and compliance documents, see [Certifications & Trust](/security/certifications-and-trust).
 
 ## Client-side encryption
 
 If your security requirements call for client-side encryption (encrypting data before it reaches the network), encrypt the bytes in your own application before uploading. Note that AWS's dedicated **S3 Encryption Client** exists only for some SDKs (Java, .NET, Go, Ruby) — **boto3, the AWS CLI, and the JavaScript SDK v3 do not provide one** — so with Python, the CLI, or JavaScript you must handle encryption yourself with a standard crypto library. Fil One stores whatever bytes you send: if you encrypt client-side, the stored object is the encrypted blob.
 
 Client-side encryption is optional and is in addition to the server-side encryption that Fil One applies automatically.
+
+## Next steps
+
+- [Account Security](/security/account-security): protect the account that manages your keys
+- [S3 Compatibility](/reference/s3-compatibility): which encryption headers the API accepts
