@@ -50,9 +50,9 @@ Name, region, versioning, Object Lock, and the default retention policy are all 
 
 ## Inside a bucket
 
-Opening a bucket shows its region and storage used, then three property cards: **Versioning** and **Object Lock** (each **Enabled** or **Disabled**), and **Retention**, which shows the default retention policy, such as **Compliance · 15 days**, or **None**. Encryption is on for every bucket, so it has no card of its own.
+Opening a bucket shows its region and storage used under its name. Click **ⓘ** beside the name to open **Bucket details**, which lists the region, the S3 endpoint with a copy button, the number of objects and the storage used, and the settings chosen when the bucket was created: **Versioning** and **Object Lock** (each **Enabled** or **Disabled**), and **Retention**, which shows the default retention policy, such as **Compliance · 15 days**, or **None**.
 
-Once the bucket holds objects, **Empty bucket** and **Upload object** buttons appear in the header. While it is empty, the upload button sits in the empty state instead.
+Once the bucket holds objects, an **Upload object** button appears in the header, with **Empty bucket** in the **⋯** menu beside it. While it is empty, the upload button sits in the empty state instead.
 
 Two tabs follow:
 
@@ -181,7 +181,7 @@ An object under an active retention period or legal hold is protected, and attem
 It removes every object, every earlier version, and every delete marker that isn't protected by retention or a legal hold. It can't be undone, and versioning doesn't protect you: nothing is kept to restore from.
 :::
 
-**Empty bucket** on the bucket page removes every object in the bucket, including every earlier version and delete marker. Type the bucket name to confirm, then click **Delete everything**.
+**Empty bucket**, in the **⋯** menu on the bucket page, removes every object in the bucket, including every earlier version and delete marker. Type the bucket name to confirm, then click **Delete everything**.
 
 The deletion runs on the server, so it is not limited to the objects listed on screen, and it keeps running if you close the dialog. When it finishes, the dialog reports **Bucket empty**, **Some objects remain** (with how many could not be deleted, for example because they are under active retention), or **Deletion stopped** if the job could not complete.
 
