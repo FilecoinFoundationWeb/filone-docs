@@ -1279,6 +1279,8 @@ The default retention period set at bucket creation is applied automatically to 
 Info: `PutObjectRetention` needs a granted permission
 Setting or extending retention on an *individual* object version via `PutObjectRetention` works in **both regions**, but only with the **Set retention** permission, which is never granted automatically and only an organization Owner can grant. Retention can be extended but not shortened: no Fil One access key can be granted the bypass-governance permission. See [Key concepts](#key-concepts).
 
+You can also set retention or a legal hold when you upload, with the `x-amz-object-lock-mode`, `x-amz-object-lock-retain-until-date`, and `x-amz-object-lock-legal-hold` headers on `PutObject`. This works in both regions with a key that has the **Set retention** and **Set legal hold** permissions.
+
 Object Lock buckets are always versioned, so a retention call should target a specific version with `--version-id`; without it the call targets whatever the current version is (possibly a delete marker).
 
 The examples use Governance mode. Replace `YYYY-MM-DD` with a date a day or two from now while you're testing: you can extend retention later, but on Fil One you can't shorten it in either mode, because no key can be granted the bypass permission.
@@ -2948,6 +2950,7 @@ A 403 from `PutBucketPolicy`, `PutBucketAcl`, `PutBucketLifecycleConfiguration`,
 | `DeleteBucket` | ❌ Not available | ✅ Supported | The bucket must be empty. |
 | `ListBuckets` | ✅ Supported | ✅ Supported | |
 | `HeadBucket` | ✅ Supported | ✅ Supported | |
+| `GetBucketLocation` | ⚠️ Empty location | ❌ `AccessDenied` | Set the region in your client explicitly rather than looking it up. |
 | `GetBucketVersioning` | ✅ Supported | ✅ Supported | Returns `Enabled` for versioned buckets. `Suspended` is never returned. |
 | `PutBucketVersioning` | ❌ No key can be granted it | ❌ No key can be granted it | Versioning is set when you create the bucket in the console and cannot be changed afterwards. |
 | `GetBucketObjectLockConfiguration` | ✅ Supported | ✅ Supported | Returns the bucket-level default retention policy, if set. |
@@ -2967,20 +2970,22 @@ A 403 from `PutBucketPolicy`, `PutBucketAcl`, `PutBucketLifecycleConfiguration`,
 | Operation | `eu-west-1` | `us-east-1` | Notes |
 |-----------|-------------|-------------|-------|
 | `PutObject` | ✅ Supported | ✅ Supported | Max object size: 5 TB (use multipart for objects > 5 GB). |
+| `PutObject` with `If-None-Match: *` or `If-Match` | ✅ Supported | ✅ Supported | Conditional writes. If the condition fails, the request returns `412 PreconditionFailed` and the object isn't changed. Terraform's `use_lockfile` relies on this. |
 | `GetObject` | ✅ Supported | ✅ Supported | Supports range requests (`Range` header). Supports `VersionId` to retrieve a specific version. |
 | `DeleteObject` | ✅ Supported | ✅ Supported | Creates a delete marker on versioned buckets. Pass `VersionId` to permanently delete a specific version, bypassing delete markers. |
 | `DeleteObjects` | ✅ Supported | ✅ Supported | Bulk delete up to 1,000 objects per request. |
 | `HeadObject` | ✅ Supported | ✅ Supported | |
-| `ListObjectsV2` | ✅ Supported | ✅ Supported | |
+| `ListObjectsV2` | ✅ Supported | ✅ Supported | Use `max-keys` of 1,000 or less, the S3 maximum page size. `us-east-1` doesn't accept larger values. For Hadoop and Spark (`s3a`), set `fs.s3a.paging.maximum=1000`. |
 | `ListObjectVersions` | ✅ Supported | ✅ Supported | Returns all versions and delete markers. Supports `Prefix` and `KeyMarker` filters. |
 | `CopyObject` | ✅ Plain server-side copy. Copying a specific `VersionId` (`x-amz-copy-source-version-id`) is **not yet confirmed**. | ✅ Supported, including copying a specific `VersionId` onto the current key | Copying an older version onto the current key promotes it. In `eu-west-1`, verify a version-promote copy against your own bucket before relying on it. |
 | `GetObjectRetention` | ✅ Supported | ✅ Supported | Returns the Object Lock retention for a specific version. |
 | `PutObjectRetention` | ✅ Supported | ✅ Supported | Set or extend a version's retention. Retention can't be shortened, because no key can be granted the bypass-governance permission. Requires the **Set retention** permission (Owner-only to grant). |
 | `GetObjectLegalHold` | ✅ Supported | ✅ Supported | Requires the matching access-key permission. |
 | `PutObjectLegalHold` | ✅ Supported | ✅ Supported | Blocks delete while a hold is active. Requires the **Set legal hold** permission (Owner-only to grant). |
+| Object Lock headers on `PutObject` | ✅ Supported | ✅ Supported | Set retention or a legal hold at upload with `x-amz-object-lock-mode`, `x-amz-object-lock-retain-until-date`, and `x-amz-object-lock-legal-hold`. Needs a key with the **Set retention** and **Set legal hold** permissions. Without these headers, the bucket's default retention applies. |
 | `GetObjectAttributes` | ❌ Not supported (`AccessDenied`) | ❌ Not supported | Use `HeadObject` for size, ETag, and metadata instead. |
 | `GetObjectAcl`, `PutObjectAcl` | ❌ Not supported (`AccessDenied`, including on objects uploaded with a canned-ACL header) | ❌ Not supported | The ACL model is not implemented. See [ACLs](#acls). |
-| `GetObjectTagging`, `PutObjectTagging` | ❌ Not supported (`AccessDenied`) | ❌ Not supported | Object tagging is not implemented. |
+| `GetObjectTagging`, `PutObjectTagging` | ❌ Not supported (`AccessDenied`) | ⚠️ Not yet confirmed | Object tagging is not implemented in `eu-west-1`. In both regions, tags sent with an upload in the `x-amz-tagging` header don't make the upload fail. |
 | `RestoreObject` | Not applicable | Not applicable | Fil One has a single storage class. There are no archival tiers to restore from. |
 | `SelectObjectContent` | ❌ Not planned | ❌ Not planned | S3 Select is not planned. |
 
@@ -3129,6 +3134,7 @@ Fil One is S3-compatible, not an S3 clone. A few behaviors differ:
 |----------|--------|---------|
 | Versioning | Configurable — can be enabled, suspended, or left off per bucket. | Opt-in at bucket creation. Once enabled, cannot be suspended or disabled. No restore/roll-back from the console; achievable via the API in `us-east-1` using `CopyObject`. |
 | Server-side copy | `CopyObject` supported. | Confirmed working in `us-east-1`. In `eu-west-1` plain copy works, but the version-id form (promoting an old version) is unverified. |
+| ETags | For single-part uploads, the ETag is the MD5 checksum of the content. | In `us-east-1`, the ETag is the MD5 of your object's plain bytes, as in AWS. In `eu-west-1`, it's a checksum of the object as stored, after encryption, so it doesn't match a checksum of your content. Check integrity with your own checksum. For rclone, set `upload_cutoff = 0`. |
 | Encryption | Optional and configurable. Off by default for older buckets. | Always on. Cannot be disabled. Keys are held by Fil One's storage provider for that region; no customer-managed keys. |
 | Bucket management | `CreateBucket` and `DeleteBucket` supported via API. Requires an empty bucket to delete. | Supported via API in `us-east-1`; in `eu-west-1` buckets are managed through the console only. |
 | IAM and policies | Full IAM with users, roles, and bucket policies. | No IAM users, roles, or bucket policies on the S3 API. Access is controlled by each access key's permissions and bucket scope. The console has organizations with member roles: see [Organization](https://docs.filone.com/app/organization#roles-and-permissions). |
