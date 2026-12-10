@@ -2811,7 +2811,7 @@ The **Organizations** section lists every organization you belong to, with your 
 
 ## Notifications
 
-**Marketing emails** ("Receive updates about new features") is a working toggle. It reflects your current subscription status, is off until you turn it on, and saves as soon as you flip it.
+**Marketing emails** ("Receive updates about new features") is a working toggle. It reflects your current subscription status, is off until you opt in, and saves as soon as you flip it. The unsubscribe link in a marketing email turns it off too. Turning it off doesn't stop emails about your account.
 
 Note: Keep an eye on the trial caps
 There is no notification setting for uploads or storage limits. Keep an eye on the usage cards on the [Dashboard](https://docs.filone.com/app/dashboard), which show your storage and egress against the trial caps. This is worth doing during the trial, where reaching a cap changes what the account can do. See [Usage](https://docs.filone.com/billing/usage).
