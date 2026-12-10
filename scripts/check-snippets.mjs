@@ -95,7 +95,9 @@ const checkers = {
 const SECRET_PATTERNS = [
   [/\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, "AWS-style access key ID"],
   // The optional quote after the name covers quoted keys, as in JSON: "secretAccessKey": "...".
-  [/(secret[_-]?access[_-]?key|aws_secret_access_key|secretAccessKey)["']?\s*[:=]\s*["']?([A-Za-z0-9/+]{40})\b/gi, "40-char secret key"],
+  // A key can contain "/", "+" and "=", so the end is checked with a lookahead
+  // rather than \b: exactly 40 key characters, then anything that isn't one.
+  [/(secret[_-]?access[_-]?key|aws_secret_access_key|secretAccessKey)["']?\s*[:=]\s*["']?([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])/gi, "40-char secret key"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, "private key"],
 ];
 

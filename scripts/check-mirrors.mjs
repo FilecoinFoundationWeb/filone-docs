@@ -38,9 +38,26 @@ function routeOf(file) {
 }
 
 const norm = (u) => (u.replace(/[#?].*$/, "").replace(/\/+$/, "") || "/");
-const pages = new Map(walk(join(ROOT, "docs")).map((f) => [norm(routeOf(f) ?? ""), relative(ROOT, f)]));
-pages.delete("");
-const redirects = new Set(JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")).redirects?.map((r) => norm(r.source)) ?? []);
+// Drafts aren't published, so they get no route and are left out entirely.
+const pages = new Map(
+  walk(join(ROOT, "docs"))
+    .map((f) => [routeOf(f), relative(ROOT, f)])
+    .filter(([route]) => route !== null)
+    .map(([route, file]) => [norm(route), file]),
+);
+// Redirect sources can have parameters, like /sdks/:path*, so each one becomes a
+// regex: ":name" matches one path segment, ":name*" zero or more, ":name+" one or more.
+const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const redirectSource = (src) => {
+  const segs = norm(src).split("/").filter(Boolean).map((seg) => {
+    const p = seg.match(/^:\w+([*+?])?$/);
+    if (!p) return "/" + escape(seg);
+    return p[1] === "*" ? "(?:/.+)?" : p[1] === "+" ? "/.+" : p[1] === "?" ? "(?:/[^/]+)?" : "/[^/]+";
+  });
+  return new RegExp(`^${segs.join("") || "/"}$`);
+};
+const redirects = (JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")).redirects ?? []).map((r) => redirectSource(r.source));
+const isRedirect = (route) => redirects.some((re) => re.test(route));
 
 const llms = readFileSync(join(ROOT, "static/llms.txt"), "utf8");
 const full = readFileSync(join(ROOT, "static/llms-full.txt"), "utf8");
@@ -61,7 +78,7 @@ for (const route of sources) {
 const assets = new Set(["/llms.txt", "/llms-full.txt", "/sitemap.xml", "/robots.txt"]);
 for (const [name, text] of [["static/llms.txt", llms], ["static/llms-full.txt", full]]) {
   for (const route of new Set(urlsIn(text))) {
-    if (!pages.has(route) && !redirects.has(route) && !assets.has(route)) {
+    if (!pages.has(route) && !isRedirect(route) && !assets.has(route)) {
       errors.push(`${name}: links to ${HOST}${route}, which is not a docs page`);
     }
   }
