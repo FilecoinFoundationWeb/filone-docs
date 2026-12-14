@@ -19,7 +19,7 @@ When you upload `reports/q1.pdf` for the first time, Fil One creates version `v1
 This behavior applies to all objects in versioned buckets.
 
 :::warning Deleting from a row in the console removes a version permanently
-A row's delete, one at a time or in bulk, permanently deletes the specific version on that row and writes no delete marker. Deleting the current version's row removes that version, and the earlier versions are left as they are. **Delete** in the object panel or on the object detail page places a delete marker when you are viewing the latest version, and removes only that version when you are viewing an older one. **Empty bucket** removes every version and delete marker in the bucket. See [Deleting objects](/app/buckets#deleting-objects).
+A row's delete, one at a time or in bulk, permanently deletes the specific version on that row and writes no delete marker. Deleting the current version's row removes that version, and the earlier versions are left as they are. **Delete** in the object panel or on the object detail page places a delete marker when you are viewing the latest version, and removes only that version when you are viewing an older one. **Empty bucket** removes every version and delete marker in the bucket, except those protected by Object Lock. See [Deleting objects](/app/buckets#deleting-objects).
 :::
 
 ## Access key permissions for versions

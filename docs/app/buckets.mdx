@@ -181,7 +181,7 @@ An object under an active retention period or legal hold is protected, and attem
 It removes every object, every earlier version, and every delete marker that isn't protected by retention or a legal hold. It can't be undone, and versioning doesn't protect you: nothing is kept to restore from.
 :::
 
-**Empty bucket**, in the **⋯** menu on the bucket page, removes every object in the bucket, including every earlier version and delete marker. Type the bucket name to confirm, then click **Delete everything**.
+**Empty bucket**, in the **⋯** menu on the bucket page, removes every object in the bucket, including every earlier version and delete marker, except those protected by [Object Lock](/storage/object-lock) retention or a legal hold. Type the bucket name to confirm, then click **Delete everything**.
 
 The deletion runs on the server, so it is not limited to the objects listed on screen, and it keeps running if you close the dialog. When it finishes, the dialog reports **Bucket empty**, **Some objects remain** (with how many could not be deleted, for example because they are under active retention), or **Deletion stopped** if the job could not complete.
 
