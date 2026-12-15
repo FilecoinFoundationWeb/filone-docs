@@ -98,6 +98,10 @@ const SECRET_PATTERNS = [
   // A key can contain "/", "+" and "=", so the end is checked with a lookahead
   // rather than \b: exactly 40 key characters, then anything that isn't one.
   [/(secret[_-]?access[_-]?key|aws_secret_access_key|secretAccessKey)["']?\s*[:=]\s*["']?([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])/gi, "40-char secret key"],
+  // Fil One keys from Forge are "u" followed by base64url (letters, digits, "-" and "_")
+  // and are not 40 characters long. 30 or more after the "u" is long enough to
+  // skip ordinary words without depending on the exact key length.
+  [/(secret[_-]?access[_-]?key|aws_secret_access_key|secretAccessKey)["']?\s*[:=]\s*["']?(u[A-Za-z0-9_-]{30,})(?![A-Za-z0-9_-])/gi, "Fil One secret key"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, "private key"],
 ];
 

@@ -1,6 +1,6 @@
 ## What and why
 
-<!-- Link the Linear issue and, if this follows a product change, the fil-one PR. -->
+<!-- Link the Shortcut story (`sc-N`) and, if this follows a product change, the fil-one PR. -->
 
 ## Checklist
 

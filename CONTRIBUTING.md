@@ -13,7 +13,7 @@ A product change needs a docs change when a customer could see it or rely on it:
 
 Refactors, tests, internal tooling and changes behind a feature flag that is off in production don't need one. Feature-flagged work gets its docs at launch: a public docs PR announces the feature.
 
-**Definition of done for a user-facing product PR:** the product PR links a filone-docs PR, or says why no docs change is needed. That requirement is planned for the product repo's PR template (see [Product-side check](#product-side-check)).
+**Definition of done for a user-facing product PR:** the product PR links a filone-docs PR, or says why no docs change is needed. The product repo checks this on every PR (see [Product-side check](#product-side-check)).
 
 ## Where a product change usually lands in the docs
 
@@ -23,8 +23,8 @@ Use this map to find the pages to check. It is a starting point, not a complete 
 |---|---|
 | `packages/website/src/routes/_app/buckets*`, bucket pages and components | `docs/app/buckets.mdx`, `docs/storage/buckets.mdx`, `docs/storage/objects.mdx`, `docs/quickstart/index.mdx` |
 | `.../_app/api-keys*`, `packages/shared/src/access-key-permissions.ts` | `docs/app/api-keys.mdx`, `docs/security/api-keys.mdx`, `docs/security/authentication.mdx`, `docs/sdk/ai-agents.mdx` |
-| `.../_app/organization*`, `members*`, `edit-organization*`, `packages/shared/src/permissions.ts` | `docs/app/organization.mdx`, `docs/faq.mdx` |
-| `.../_app/billing*`, `packages/shared/src/api/billing.ts`, `usage.ts`, plan constants | `docs/app/billing.mdx`, `docs/billing/*`, `docs/limits.mdx`, JSON-LD in `docusaurus.config.js` |
+| `.../_app/organization*`, `members*`, `edit-organization*`, `audit*`, `packages/shared/src/permissions.ts` | `docs/app/organization.mdx`, `docs/faq.mdx` |
+| `.../_app/billing*`, `packages/shared/src/api/billing.ts`, `packages/shared/src/api/usage.ts`, plan constants | `docs/app/billing.mdx`, `docs/billing/*`, `docs/limits.mdx`, JSON-LD in `docusaurus.config.js` |
 | `.../_app/dashboard*`, `get-started*` | `docs/app/dashboard.mdx`, `docs/quickstart/index.mdx` |
 | `.../_app/settings*`, auth / MFA / passkeys (`packages/shared/src/auth.ts`) | `docs/app/settings.mdx`, `docs/security/account-security.mdx` |
 | `.../_app/support*` | `docs/app/support.mdx` |
@@ -62,4 +62,4 @@ Checks catch structure; they can't catch a console label that changed in a produ
 
 ## Product-side check
 
-**Planned, not yet in place.** The product repo is to get the other half: a PR template with a **Docs** section, a "Documentation" section in its `AGENTS.md`, and a small `docs-impact` workflow. When a PR touches user-facing paths, the workflow would require its description to link a filone-docs PR, give a reason no docs change is needed, or carry the `docs:gated` label. It would hold no secrets and call no model, so it only makes the decision visible. It can't tell whether the decision is right. That's what the audit is for.
+The product repo has the other half: a PR template with a **Docs** section, a "Documentation" section in its `AGENTS.md`, and a small `docs-impact` workflow. When a PR touches user-facing paths (listed in `.github/docs-impact-paths.txt`), the workflow requires its description to link a filone-docs PR, give a reason no docs change is needed, or carry the `docs:gated` label. It holds no secrets and calls no model, so it only makes the decision visible. It can't tell whether the decision is right. That's what the audit is for.

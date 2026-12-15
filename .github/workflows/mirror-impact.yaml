@@ -28,12 +28,14 @@ jobs:
 
       - name: Require both mirrors updated, or a reason
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           # Template placeholders (<!-- ... -->) don't count as a reason.
           body=$(printf '%s' "$PR_BODY" | perl -0pe 's/<!--.*?-->//gs')
-          changed=$(git diff --name-only "$BASE_SHA"...HEAD)
+          # HEAD is GitHub's test merge of this PR into main, so HEAD^1 is main as
+          # merged. Diffing against it counts only this PR's changes, even if main
+          # moved after the PR's base was recorded.
+          changed=$(git diff --name-only HEAD^1 HEAD)
           if ! grep -q '^docs/' <<<"$changed"; then echo "No docs/** changes."; exit 0; fi
           missing=()
           grep -qx 'static/llms.txt' <<<"$changed" || missing+=(static/llms.txt)
