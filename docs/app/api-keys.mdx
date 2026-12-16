@@ -1,9 +1,9 @@
 ---
-title: API Keys
+title: API Keys in the console
 description: Creating, scoping, and revoking S3 access keys from the Fil One console.
 ---
 
-**API Keys** in the left sidebar is where you create the S3 credentials your tools and code use.
+**API Keys** in the sidebar is where you create the S3 credentials your tools and code use.
 
 This page covers the console specifically. For what each permission allows, how signing works, and security guidance, see [API Keys](/security/api-keys) and [Authentication](/security/authentication).
 
@@ -18,7 +18,7 @@ The page has two tabs, **API keys** and **Connection details**. The table shows:
 | **Buckets** | **All Buckets**, or one badge per bucket the key is scoped to |
 | **Permissions** | Badges for the object permissions (**Read**, **Write**, **List**, **Delete**), and a **+***n* badge for the rest. Open the key to see them all |
 | **Created by** | The member who created the key, and **Rotated by … on …** once it has been rotated. Shown when your organization has more than one member |
-| **Status** | **Active**, or **Expired** once the key's expiry date has passed |
+| **Status** | **Active**, or **Expired** from the day after the key's expiry date (UTC) |
 | **⋯** | **Rotate** and **Delete**, for the keys you can act on |
 
 With 5 or more keys, a **Search keys** box (by name or Access Key ID) and filters for region (**All regions**) and status (**All statuses**) appear above the table.
@@ -49,7 +49,7 @@ Click **Create new key**, which opens a dedicated page.
 
 **Key name.** Up to 64 characters, using letters, numbers, spaces, underscores, hyphens, and periods. Names must be unique within a region, and names starting with `filone-console` (in any capitalization) are reserved.
 
-**Region.** Required, and pre-set to `eu-west-1`. A key is scoped to the region you pick, and each region has its own endpoint, so the endpoint, the region, and the key all need to agree. If you store data in both regions, create a key for each.
+**Region(s).** Required, and pre-set to `eu-west-1`. A key is scoped to the region you pick, and each region has its own endpoint, so the endpoint, the region, and the key all need to agree. If you store data in both regions, create a key for each.
 
 **What can this key do?** Object permissions are:
 
@@ -101,7 +101,7 @@ The old secret stops working as soon as the new one is issued, so update anythin
 
 A few limits apply:
 
-- An expired key can't be rotated. Create a new key instead.
+- An expired key can't be rotated, so **Rotate** isn't offered on it. Delete it and create a new key instead.
 - **Rotate** only appears on keys your current role could still create. See [Who can manage keys](#who-can-manage-keys).
 
 After a rotation, the **Created by** column shows who rotated the key and when.
