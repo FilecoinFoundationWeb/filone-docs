@@ -23,6 +23,8 @@ The page has two tabs, **API keys** and **Connection details**. The table shows:
 
 With 5 or more keys, a **Search keys** box (by name or Access Key ID) and filters for region (**All regions**) and status (**All statuses**) appear above the table.
 
+The table shows 50 keys at a time, with **Previous** and **Next** under it when you have more. Search and filters look through every key, not only the page in view.
+
 Click a key's row to open its details: its **Status**, when it **Expires** (or **Never**), when it was **Created** and **Rotated**, its **Region**, which **Buckets** it reaches ("All buckets in this region" for an unscoped key), and its full **Object permissions** and **Bucket management** permissions. The details panel is the place to check a key's expiry date.
 
 With no keys yet the page reads **No API keys yet** and offers **Create your first key**. A Member sees "You can only see the keys you create. Owners and Admins see every key in the organization." instead, because the organization may hold keys they aren't shown.
@@ -114,7 +116,7 @@ A deleted key stops working immediately and can't be restored. To move an applic
 
 Open the **⋯** menu on the key's row and choose **Delete**. The dialog warns that the key will be permanently revoked and that any application using it loses access immediately. Deleting a key is how you revoke it.
 
-To delete several keys at once, tick their checkboxes (or the header checkbox). A bar shows *n* **selected** with **Clear** and **Delete**. Only keys you're allowed to delete can be selected.
+To delete several keys at once, tick their checkboxes. A bar shows *n* **selected** with **Clear** and **Delete**. The header checkbox selects every key on the current page. A selection covers one page, so moving to another page clears it. Only keys you're allowed to delete can be selected.
 
 A key stays in your list until its revocation is confirmed, so a key that is still listed is a key that still works.
 
