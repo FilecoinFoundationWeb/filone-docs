@@ -346,7 +346,8 @@ Security, Billing) hold the concepts and code samples.
   invoice uses AVERAGE storage, so they differ. Buckets (5 newest), Organization
   activity (Owner/Admin only, from the audit log), Connect (S3 endpoint and
   region code per region)
-- [Console - Buckets](https://docs.filone.com/app/buckets): Bucket list, create form
+- [Console - Buckets](https://docs.filone.com/app/buckets): Bucket list (50 per
+  page, Previous/Next; search, sort and region filter cover every bucket), create form
   (name unique in the region; Versioning, Object Lock and Retention under a
   collapsed Advanced settings with "Needs Versioning" / "Needs Object Lock"
   badges; only a Create bucket button; the new bucket's page then offers Create
@@ -374,8 +375,9 @@ Security, Billing) hold the concepts and code samples.
   1 hour to 7 days)
 - [Console - API Keys](https://docs.filone.com/app/api-keys): Key list (Status Active,
   or Expired from the day after the expiry date in UTC; Permissions as Read/Write/List/Delete badges plus +n; search and
-  region/status filters from 5 keys; a row opens a details panel with expiry,
-  region, buckets and full permissions; multi-select bulk delete) and create
+  region/status filters from 5 keys; 50 keys per page (Previous/Next),
+  search and filters cover every key; a row opens a details panel with expiry,
+  region, buckets and full permissions; multi-select bulk delete, per page) and create
   flow. Region is REQUIRED and a key works only against its own region's
   endpoint. Read/Write/List and the bucket-config reads pre-selected, Delete NOT;
   retention, legal hold and version permissions are granted INDIVIDUALLY.
