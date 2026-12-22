@@ -28,7 +28,7 @@ Use this map to find the pages to check. It is a starting point, not a complete 
 | `.../_app/dashboard*`, `get-started*` | `docs/app/dashboard.mdx`, `docs/quickstart/index.mdx` |
 | `.../_app/settings*`, auth / MFA / passkeys (`packages/shared/src/auth.ts`) | `docs/app/settings.mdx`, `docs/security/account-security.mdx` |
 | `.../_app/support*` | `docs/app/support.mdx` |
-| Regions, endpoints, S3 gateway behaviour, per-region grants | `docs/reference/s3-compatibility.mdx` first, then every page that restates it (quickstart, `docs/sdk/*`, `docs/reference/overview.mdx`) |
+| Regions, endpoints, S3 gateway behaviour, per-region grants | `docs/reference/s3-compatibility.mdx` and `docs/security/access-by-region.mdx` first, then every page that restates them (quickstart, `docs/sdk/*`, `docs/reference/overview.mdx`) |
 | Object Lock, versioning, retention, deletion | `docs/storage/object-lock.mdx`, `docs/storage/versioning.mdx`, `docs/faq.mdx` |
 | Encryption, compliance claims | `docs/security/encryption.mdx`, `docs/faq.mdx` |
 
@@ -42,7 +42,7 @@ Every fact you change also goes into `static/llms.txt` and `static/llms-full.txt
 |---|---|---|
 | `npm run build` | MDX syntax errors, bad frontmatter, broken internal links (`onBrokenLinks: "throw"`) | Raw `<a href>` links in HTML card grids. Docusaurus doesn't check those. |
 | `scripts/check-mirrors.mjs` | A page added, renamed or removed without its `llms.txt` link and `llms-full.txt` section; mirror links to pages that no longer exist; `llms-full.txt` sections for retired pages | A fact that differs between a page and its mirror |
-| `scripts/check-snippets.mjs` | Python, JS, Go, Bash and JSON snippets that don't parse; untagged or unclosed code blocks; values that look like real access keys | Whether a snippet works against Fil One |
+| `scripts/check-snippets.mjs` | Python, JS, Go, Bash and JSON snippets that don't parse; untagged or unclosed code blocks; values that look like real access keys, in the docs pages and both mirrors | Whether a snippet works against Fil One |
 | `mirror-impact.yaml` | A PR that changes `docs/**` without updating both mirrors and gives no reason | Whether the reason is right |
 
 To opt a deliberate fragment out of the snippet check, add `nocheck` to its fence (`` ```python nocheck ``) and explain the fragment in the surrounding text.

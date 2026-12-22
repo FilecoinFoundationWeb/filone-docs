@@ -20,6 +20,8 @@ const HOST = "https://docs.filone.com";
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
+    // Docusaurus doesn't publish files and folders that start with "_" (partials).
+    if (name.startsWith("_")) return [];
     const p = join(dir, name);
     return statSync(p).isDirectory() ? walk(p) : /\.mdx?$/.test(p) ? [p] : [];
   });
@@ -61,7 +63,8 @@ const isRedirect = (route) => redirects.some((re) => re.test(route));
 
 const llms = readFileSync(join(ROOT, "static/llms.txt"), "utf8");
 const full = readFileSync(join(ROOT, "static/llms-full.txt"), "utf8");
-const urlsIn = (text) => [...text.matchAll(/https:\/\/docs\.filone\.com(\/[^\s)>\]"'`,]*)?/g)].map((m) => norm(m[1] ?? "/"));
+// Punctuation at the end of a URL belongs to the sentence around it.
+const urlsIn = (text) => [...text.matchAll(/https:\/\/docs\.filone\.com(\/[^\s)>\]"'`,]*)?/g)].map((m) => norm((m[1] ?? "/").replace(/[.;:!?]+$/, "")));
 const linked = new Set(urlsIn(llms));
 const sources = new Set([...full.matchAll(/^Source:\s*https:\/\/docs\.filone\.com(\/\S*)?/gm)].map((m) => norm(m[1] ?? "/")));
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Syntax-checks fenced code blocks in docs/**/*.mdx and scans them for
-// credential-shaped values.
+// Syntax-checks fenced code blocks in docs/**/*.mdx and both llms mirrors, and
+// scans the whole text of those files for credential-shaped values.
 //
 // What it catches: a Python/JS/Go/Bash/JSON snippet that would not even parse
 // (a reader who copies it gets a syntax error), a code block with no language
@@ -13,7 +13,7 @@
 //   ```python nocheck
 // Use this only for deliberate fragments, and say why in the surrounding text.
 //
-// Usage: node scripts/check-snippets.mjs [files...]   (default: all docs)
+// Usage: node scripts/check-snippets.mjs [files...]   (default: all docs and both llms mirrors)
 
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -92,35 +92,44 @@ const checkers = {
 };
 
 // Credential-shaped values. AWS's documented example values contain "EXAMPLE".
+// A secret's name, then what separates it from the value: ":" or "=" in code and
+// config, a space in `aws configure set`, "[None]:" at the `aws configure` prompt.
+// The optional quote after the name covers quoted keys, as in JSON: "secretAccessKey": "...".
+const SECRET_NAME = String.raw`secret[ _-]?(?:access[ _-]?)?key["']?(?:\s*\[None\])?(?:\s*[:=]\s*|\s+)["']?`;
 const SECRET_PATTERNS = [
   [/\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, "AWS-style access key ID"],
-  // The optional quote after the name covers quoted keys, as in JSON: "secretAccessKey": "...".
   // A key can contain "/", "+" and "=", so the end is checked with a lookahead
   // rather than \b: exactly 40 key characters, then anything that isn't one.
-  [/(secret[_-]?access[_-]?key|aws_secret_access_key|secretAccessKey)["']?\s*[:=]\s*["']?([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])/gi, "40-char secret key"],
+  [new RegExp(`${SECRET_NAME}[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])`, "gi"), "40-char secret key"],
   // Fil One keys from Forge are "u" followed by base64url (letters, digits, "-" and "_")
   // and are not 40 characters long. 30 or more after the "u" is long enough to
-  // skip ordinary words without depending on the exact key length.
-  [/(secret[_-]?access[_-]?key|aws_secret_access_key|secretAccessKey)["']?\s*[:=]\s*["']?(u[A-Za-z0-9_-]{30,})(?![A-Za-z0-9_-])/gi, "Fil One secret key"],
+  // skip ordinary words without depending on the exact key length. Requiring a
+  // digit skips long variable names.
+  [new RegExp(`${SECRET_NAME}u(?=[A-Za-z_-]*[0-9])[A-Za-z0-9_-]{30,}(?![A-Za-z0-9_-])`, "gi"), "Fil One secret key"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, "private key"],
 ];
 
-const files = process.argv.slice(2).length ? process.argv.slice(2) : walk(join(ROOT, "docs"));
+const defaultFiles = () => [...walk(join(ROOT, "docs")), join(ROOT, "static/llms.txt"), join(ROOT, "static/llms-full.txt")];
+const files = process.argv.slice(2).length ? process.argv.slice(2) : defaultFiles();
 const errors = [];
 const skipped = new Set();
 let checked = 0;
 
 for (const file of files) {
   const rel = relative(ROOT, file);
+  // The whole text, not only the code blocks: a key pasted into prose or a table is just as public.
+  const text = readFileSync(file, "utf8");
+  for (const [re, what] of SECRET_PATTERNS) {
+    for (const m of text.matchAll(re)) {
+      if (/EXAMPLE|YOUR_|<|\.\.\./.test(m[0])) continue;
+      const line = text.slice(0, m.index).split("\n").length;
+      errors.push(`${rel}:${line}  looks like a real ${what}; use a placeholder`);
+    }
+  }
   for (const b of extractBlocks(file)) {
     const where = `${rel}:${b.line}`;
     if (b.unclosed) errors.push(`${where}  code block is never closed (add the closing fence)`);
     if (!b.lang) errors.push(`${where}  code block has no language tag (use \`text\` for plain output)`);
-    for (const [re, what] of SECRET_PATTERNS) {
-      for (const m of b.code.matchAll(re)) {
-        if (!/EXAMPLE|YOUR_|<|\.\.\./.test(m[0])) errors.push(`${where}  looks like a real ${what}; use a placeholder`);
-      }
-    }
     if (b.meta.includes("nocheck")) continue;
     const check = checkers[b.lang];
     if (!check) continue;
