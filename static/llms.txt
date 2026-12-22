@@ -236,11 +236,13 @@ Critical integration notes for developers:
   trial ends until the twice-daily job applies read-only. A failed payment makes
   the console read-only immediately. An Owner can REACTIVATE from Billing at any
   time, even after the account is disabled (support is only for data removal).
-  Trial emails: welcome on day 0, setup help on day 4, reminders on days 15, 25,
-  31 (trial ended), 36 (grace ends in 48 hours) and 38 (disabled). Invoices are charged automatically to the card on file. Pay as you go
-  $5.99/TB/month, $5.99/month minimum, no egress or request fees (earlier
-  subscribers keep their $4.99 or per-unit terms); Business plan (1, 3, or 5-year
-  terms) via sales. Cancellation is via the Stripe portal, Owners only
+  Trial emails: welcome on day 0, setup help on day 4, reminders on days 15,
+  25, 31 (trial ended), 36 (grace ends in 48 hours) and 38 (disabled); days
+  31, 36 and 38 go to every Owner, the rest to the trial starter. Invoices are
+  charged automatically to the card on file. Pay as you go $5.99/TB/month,
+  $5.99/month minimum, no egress or request fees (earlier subscribers keep
+  their $4.99 or per-unit terms); Business plan (1, 3, or 5-year terms) via
+  sales. Cancellation is via the Stripe portal, Owners only
 - [Pricing](https://docs.filone.com/billing/pricing): Pay as you go $5.99/TB/month
   (decimal TB, 1,000 GB) with a $5.99/month minimum; single linear rate plus a
   floor (no first-TB tier); storage measured as daily readings and averaged, with

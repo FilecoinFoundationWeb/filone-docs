@@ -1939,6 +1939,8 @@ You will receive a welcome email when your trial starts and a setup-help email o
 - **Day 36** -- Grace period ends in 48 hours.
 - **Day 38** -- Account disabled.
 
+The emails on days 31, 36 and 38 go to every Owner of the organization. The others go to the person who started the trial, or to the Owners if that person has left the organization.
+
 Note:
 You can upgrade to a paid plan at any time during the trial or grace period, and an organization Owner can reactivate from **Billing** after the account is disabled too. Upgrading or reactivating restores full access immediately.
 
