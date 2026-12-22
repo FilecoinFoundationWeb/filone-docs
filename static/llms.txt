@@ -375,7 +375,7 @@ Security, Billing) hold the concepts and code samples.
   1 hour to 7 days)
 - [Console - API Keys](https://docs.filone.com/app/api-keys): Key list (Status Active,
   or Expired from the day after the expiry date in UTC; Permissions as Read/Write/List/Delete badges plus +n; search and
-  region/status filters from 5 keys; 50 keys per page (Previous/Next),
+  region/status filters from 5 keys; newest first, 50 keys per page (Previous/Next),
   search and filters cover every key; a row opens a details panel with expiry,
   region, buckets and full permissions; multi-select bulk delete, per page) and create
   flow. Region is REQUIRED and a key works only against its own region's
