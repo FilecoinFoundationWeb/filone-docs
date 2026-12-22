@@ -35,6 +35,7 @@ Fil One returns standard S3-style error XML. The specific codes and HTTP statuse
 | `InvalidArgument` | 400 | A request parameter is invalid. |
 | `NoSuchBucket` | 404 | The specified bucket does not exist. |
 | `NoSuchKey` | 404 | The specified object does not exist. |
+| `PreconditionFailed` | 412 | A conditional write (`If-None-Match` or `If-Match`) didn't meet its condition. The object isn't changed. |
 | `SignatureDoesNotMatch` | 403 | The request signature does not match. Check your secret key and signing method. |
 | `TooManyBuckets` | 400 | You have reached the maximum number of buckets. |
 
