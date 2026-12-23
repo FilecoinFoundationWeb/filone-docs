@@ -2785,7 +2785,7 @@ The **Payment method** card shows one of three things:
 
 | What you see | Button |
 |--------------|--------|
-| **No card on file**, "Needed before your trial ends" | **Add card** |
+| **No card on file**, with "Needed before your trial ends" on a trial, or "Needed for pay as you go" with no plan or a canceled one | **Add card** |
 | The card brand and last four digits, with the expiry date | **Update** |
 | **Payments via invoice**, for a paid plan with no card on file | **Manage** |
 
