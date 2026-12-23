@@ -351,6 +351,9 @@ Security, Billing) hold the concepts and code samples.
   collapsed Advanced settings with "Needs Versioning" / "Needs Object Lock"
   badges; only a Create bucket button; the new bucket's page then offers Create
   API key), object browser, upload, object detail, download/share, delete.
+  The info button beside a bucket's name opens Bucket details: region, S3
+  endpoint, S3 path, object count, storage used, creation date, and the
+  Versioning, Object Lock and Retention settings.
   Clicking an object opens a PANEL over the list (preview, details, Delete,
   Copy console link, Share, Download; Previous/Next, or the up/down arrow keys
   or K/J, step through the folder; Open full page goes to the object detail
