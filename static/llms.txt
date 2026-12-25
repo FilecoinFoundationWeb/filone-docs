@@ -259,7 +259,7 @@ Critical integration notes for developers:
   $4.99 minimum; accounts predating any minimum have none
 - [Usage](https://docs.filone.com/billing/usage): What is measured (average stored
   bytes, egress), which egress figure is which (billing period vs the Dashboard's
-  rolling 30 days vs the trial's cumulative total), trial caps and how they are
+  rolling 30 or 7 days vs the trial's cumulative total), trial caps and how they are
   enforced; the billing date is the date you upgraded or last reactivated
 
 ## API Reference
@@ -345,8 +345,8 @@ Security, Billing) hold the concepts and code samples.
   rows (at most 3): payment failed, trial ending within 3 days, a trial cap at
   80% (egress cap 2 TB disables the account; storage cap 1 TB stops uploads),
   API keys expiring this week. A setup card until the first upload. Usage card:
-  Storage (latest reading) and Egress (rolling 30 days, not a calendar month),
-  charted over 7 or 30 days; "Estimated this month" applies your plan's per-TB
+  Storage (latest reading) and Egress (rolling 30 days by default, or 7 days, not
+  a calendar month; the figure and chart share the period); "Estimated this month" applies your plan's per-TB
   price to the latest reading with the monthly minimum as the floor, while the
   invoice uses AVERAGE storage, so they differ. Buckets (5 newest), Organization
   activity (Owner/Admin only, from the audit log), Connect (S3 endpoint and
