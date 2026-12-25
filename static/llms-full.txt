@@ -2235,14 +2235,14 @@ Name, region, versioning, Object Lock, and the default retention policy are all 
 
 ## Inside a bucket
 
-Opening a bucket shows its region and storage used under its name. Click **ⓘ** beside the name to open **Bucket details**, which lists the region, the S3 endpoint with a copy button, the number of objects and the storage used, and the settings chosen when the bucket was created: **Versioning** and **Object Lock** (each **Enabled** or **Disabled**), and **Retention**, which shows the default retention policy, such as **Compliance · 15 days**, or **None**.
+Opening a bucket shows its region and storage used under its name. Click **ⓘ** beside the name to open **Bucket details**, which lists the region, S3 endpoint and S3 path, each with a copy button, the number of objects and the storage used, and the settings chosen when the bucket was created: **Versioning** and **Object Lock** (each **Enabled** or **Disabled**), and **Retention**, which shows the default retention policy, such as **Compliance · 15 days**, or **None**.
 
 Once the bucket holds objects, an **Upload object** button appears in the header, with **Empty bucket** in the **⋯** menu beside it. While it is empty, the upload button sits in the empty state instead.
 
 Two tabs follow:
 
 - **Objects (N)** is the object browser.
-- **API Keys (N)** lists the keys that can reach this bucket, plus an **Access endpoints** block with the copyable **S3 Endpoint**, **S3 Path**, and **Region** you need to configure a client. This tab is hidden for the Read-only role.
+- **API Keys (N)** lists the keys that can reach this bucket. The S3 endpoint, S3 path and region you need to configure a client are in **Bucket details**. This tab is hidden for the Read-only role.
 
 ### Browsing objects
 
@@ -4263,8 +4263,8 @@ must be from the same region:
 - eu-west-1 (Europe (France), default): https://s3.eu-west-1.filonecontent.com
 - us-east-1 (US East (Michigan)): https://s3.us-east-1.filonecontent.com
 In the console, copy it from the bucket's row on the Buckets page ("Copy S3
-endpoint" in the actions menu), or from the "Access endpoints" block on the
-bucket's API Keys tab, which also shows the region.
+endpoint" in the actions menu), or from Bucket details (the info button beside
+the bucket's name), which also shows the region and the S3 path.
 
 Then run this yourself, in your own terminal, not through the agent, replacing
 <bucket_region> with the bucket's region:
