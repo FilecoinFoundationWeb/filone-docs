@@ -333,6 +333,7 @@ Critical integration notes for developers:
   Object Lock fixed at bucket creation. The console has a shorter version (API
   Keys > Connection details > "Use with an AI agent"), filled in for a chosen
   region; its profile doesn't store the endpoint, so its instructions give it
+  directly
 
 ## Console
 
