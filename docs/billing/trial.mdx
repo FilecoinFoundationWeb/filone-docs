@@ -39,12 +39,14 @@ Trial egress is a **single cumulative budget** across the whole 30 days, not a m
 
 The trial ends at the end of day 30, but the read-only state is applied by a job that runs twice a day (08:00 and 20:00 UTC). Uploads over the S3 API can keep working for up to about 12 hours after the trial ends, until that job runs.
 
-You will receive email reminders at:
+You will receive a welcome email when your trial starts and a setup-help email on day 4, then email reminders at:
 - **Day 15** -- Halfway through your trial, with an upgrade link.
 - **Day 25** -- 5 days left, with an upgrade link.
 - **Day 31** -- Trial ended, grace period started.
 - **Day 36** -- Grace period ends in 48 hours.
 - **Day 38** -- Account disabled.
+
+The emails on days 31, 36 and 38 go to every Owner of the organization. The others go to the person who started the trial, or to the Owners if that person has left the organization.
 
 :::note
 You can upgrade to a paid plan at any time during the trial or grace period, and an organization Owner can reactivate from **Billing** after the account is disabled too. Upgrading or reactivating restores full access immediately.
