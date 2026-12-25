@@ -1658,7 +1658,7 @@ Listing the *names* of your buckets (`ListAllMyBuckets`) is granted to every key
 
 ### Bucket management permissions
 
-These are standalone permissions — they do not require any object permission. They can only be granted in regions where bucket management is available through the S3 API. In `eu-west-1` they appear on the create form but are disabled, with the tooltip **Not supported in Europe (France)**, so they cannot be granted on an `eu-west-1` key. See [Buckets](https://docs.filone.com/storage/buckets).
+These are standalone permissions — they do not require any object permission. They can only be granted in regions where bucket management is available through the S3 API. In `eu-west-1` they appear on the create form but are disabled and marked **Not in this region**, so they cannot be granted on an `eu-west-1` key. See [Buckets](https://docs.filone.com/storage/buckets).
 
 | Permission | What it allows |
 |------------|----------------|
@@ -2434,7 +2434,7 @@ Click **Create new key**, which opens a dedicated page.
 
 **Read**, **Write**, and **List** are pre-selected. **Delete** is not. For a read-only key, untick **Write**: a key with **Write** can overwrite any object it reaches.
 
-Checking one of those reveals finer-grained permissions nested underneath it. These are granted individually, so tick the ones you need:
+A checked permission with finer-grained permissions has **More options** underneath, which opens them. These are granted individually, so tick the ones you need:
 
 - Under **Read**: **Read object versions**, **Read retention settings**, **Read legal hold status**
 - Under **Write**: **Set retention**, **Set legal hold**
@@ -2447,7 +2447,7 @@ A key with **Write** therefore needs **Set retention** ticked as well before it 
 
 - **List all buckets** is always on.
 - **Read bucket versioning** and **Read object lock configuration** are available in every region, and both are pre-selected.
-- **Create bucket** and **Delete bucket** are available in the regions that support bucket management over the S3 API. In `eu-west-1`, the default region, they are disabled with the tooltip **Not supported in Europe (France)**, and you create buckets in the console instead.
+- **Create bucket** and **Delete bucket** are available in the regions that support bucket management over the S3 API. In `eu-west-1`, the default region, they are disabled and marked **Not in this region**, and you create buckets in the console instead.
 
 **Which buckets can this key access?** Defaults to **All buckets**, meaning every bucket in the key's region. Choose **Specific buckets** to pick from a list, filtered to the region you selected.
 

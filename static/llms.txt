@@ -383,8 +383,9 @@ Security, Billing) hold the concepts and code samples.
   region, buckets and full permissions; multi-select bulk delete) and create
   flow. Region is REQUIRED and a key works only against its own region's
   endpoint. Read/Write/List and the bucket-config reads pre-selected, Delete NOT;
-  retention, legal hold and version permissions are granted INDIVIDUALLY.
-  "Create bucket"/"Delete bucket" unavailable in eu-west-1. Role ceiling: Read
+  retention, legal hold and version permissions are granted INDIVIDUALLY, under
+  "More options" below a ticked permission. "Create bucket"/"Delete bucket" are
+  disabled in eu-west-1, marked "Not in this region". Role ceiling: Read
   only cannot create keys, Members manage only their own, Admins/Owners manage
   all; Set retention/Set legal hold are Owner-only. Secret shown ONCE (at
   creation or rotation); downloaded .env/.csv files hold it in plain text, so
