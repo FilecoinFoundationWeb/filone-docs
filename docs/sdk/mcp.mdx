@@ -1,0 +1,142 @@
+---
+title: Connect an Agent with MCP
+description: Connect Claude, Codex, VS Code or another MCP client to Fil One, and sign in with your Fil One account instead of an API key.
+---
+
+Fil One runs a remote [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. An AI agent that supports MCP can connect to it and work with your buckets, objects, usage, and members through Fil One's own tools, signed in as you. You don't create or paste an API key.
+
+The server URL is:
+
+```text
+https://app.filone.com/api/mcp
+```
+
+The console shows the same URL and the steps below. Choose **Connect an agent** at the bottom of the sidebar, or open the **Connection details** tab on the [**API Keys**](/app/api-keys) page and go to **Connect an agent with MCP**.
+
+## Tools
+
+The **Roles** column shows which [roles](/app/organization#roles-and-permissions) can use each tool. Tools that work on one bucket need its name and its region, `eu-west-1` or `us-east-1`.
+
+### Account and access keys
+
+| Tool | What it does | Roles |
+|------|--------------|-------|
+| `get_account` | Shows who you are signed in as, the organization the tools act in, your role, and its permissions. | All |
+| `list_access_keys` | Lists access keys, without their secrets. Can be narrowed to one region, or to the keys that can access one bucket. | Owner and Admin see every key, Member sees their own |
+
+### Buckets
+
+| Tool | What it does | Roles |
+|------|--------------|-------|
+| `list_buckets` | Lists the organization's buckets, in every region or in one. If a region doesn't answer, it returns the buckets from the others and names the missing region. | All |
+| `get_bucket` | Shows one bucket's settings: versioning, Object Lock, and default retention. | All |
+| `get_bucket_analytics` | Shows how many objects a bucket holds and how many bytes they use. | All |
+| `create_bucket` | Creates a bucket, with optional versioning, Object Lock, and default retention. These settings can't be changed later. | Owner, Admin, Member |
+| `delete_bucket` | Deletes an empty bucket. | Owner, Admin |
+
+### Objects
+
+| Tool | What it does | Roles |
+|------|--------------|-------|
+| `list_objects` | Lists up to 1,000 objects per page with their key, size, last modified time, and ETag. Can be narrowed to a key prefix. | All |
+| `get_download_url` | Returns a URL that downloads one object, or one version of it. | All |
+| `get_upload_url` | Returns a URL that uploads one object. Without versioning, the upload replaces any object with the same key. A key that starts or ends with whitespace is refused. | Owner, Admin, Member |
+| `delete_object` | Returns a URL that deletes one object, or one version of it. Nothing is deleted until the agent sends the request. | Owner, Admin, Member |
+
+The tools never return an object's contents. The agent sends its own HTTP request to the URL, so it needs to be able to make web requests. Each URL works for 5 minutes, for anyone who has it, even if your access changes in that time.
+
+### Usage and activity
+
+| Tool | What it does | Roles |
+|------|--------------|-------|
+| `get_usage` | Shows storage in use, egress over the last 30 days, the number of buckets and objects, and how many access keys you can see. | All |
+| `get_usage_trends` | Shows storage, object count, and egress over time: hourly for 24 hours, or daily for 7 or 30 days. | All |
+| `get_activity` | Lists the latest bucket and access key changes, up to 50. | Owner, Admin |
+| `list_audit_events` | Lists the [audit log](/app/organization#audit-log), 50 events per page. Can be filtered by date, event type, and member. | Owner, Admin |
+
+### Bucket policies
+
+| Tool | What it does | Roles |
+|------|--------------|-------|
+| `get_bucket_policy` | Reads a bucket's policy. | Owner, Admin |
+| `put_bucket_policy` | Replaces a bucket's policy. | Owner, Admin |
+| `delete_bucket_policy` | Deletes a bucket's policy. | Owner, Admin |
+
+Bucket policies aren't available in `eu-west-1` or `us-east-1`, so these three tools return an error in both. See [Access Controls by Region](/security/access-by-region) for the controls each region offers.
+
+### Members and invitations
+
+| Tool | What it does | Roles |
+|------|--------------|-------|
+| `list_members` | Lists the organization's members and their roles. | All |
+| `list_invitations` | Lists pending invitations, including expired ones. | Owner, Admin |
+| `create_invitation` | Emails an invitation to join with a role. | Owner, Admin |
+| `revoke_invitation` | Revokes a pending invitation. | Owner, Admin |
+| `update_member_role` | Changes a member's role, and revokes any of their access keys that go beyond the new role. | Owner, Admin |
+| `remove_member` | Removes a member and revokes their access keys. | Owner, Admin. Anyone can remove themselves |
+
+Only an Owner can invite an Owner, revoke an Owner's invitation, make someone an Owner, change an Owner's role, or remove another Owner. An organization always keeps [at least one Owner](/app/organization#at-least-one-owner).
+
+## Connect your agent
+
+Each agent stores the server under the name `filone`. None of them asks for a key: the agent finds Fil One's sign-in page from the server, and you sign in there in your browser.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http filone https://app.filone.com/api/mcp
+```
+
+Then, in Claude Code, run `/mcp`, choose **filone**, and choose **Authenticate**.
+
+### Claude
+
+1. In Claude, open **Customize**, then **Connectors**.
+2. Choose **Add custom connector**, name it `Fil One`, and paste the server URL.
+3. Choose **Connect**, then sign in with your Fil One account.
+
+### Codex
+
+```bash
+codex mcp add filone --url https://app.filone.com/api/mcp
+codex mcp login filone
+```
+
+### VS Code
+
+```bash
+code --add-mcp '{"name":"filone","type":"http","url":"https://app.filone.com/api/mcp"}'
+```
+
+Then start **filone** from the MCP servers list, and sign in when VS Code asks.
+
+### Other clients
+
+Other clients can connect with the server URL if they support MCP over Streamable HTTP and OAuth sign-in with Client ID Metadata Documents. Fil One doesn't offer dynamic client registration, or a static key or token for MCP.
+
+## What the agent can do
+
+The agent acts as you. Fil One checks your role on every request, so a tool your role doesn't allow returns an error, and a role change applies from the next request. Your email must be verified before you connect.
+
+Fil One doesn't ask you to confirm a tool call. `update_member_role` and `remove_member` revoke access keys straight away, without the preview the console shows for a role change. Have the agent check with you before it deletes anything or changes members.
+
+### Which organization it works in
+
+The agent works in your default organization, normally the one your account started with. Switching organizations in the console doesn't change it. Ask the agent to run `get_account` to see which organization it is using.
+
+If you belong to more than one, and your client can send custom headers, set the `X-Org-Id` header to the ID of the organization you want. The agent then has the role you hold there.
+
+### Past due accounts and grace periods
+
+While your account is past due or in a [grace period](/billing/trial), the tools that read still work. `create_bucket`, `delete_bucket`, `get_upload_url`, and `delete_object` are refused. The member and invitation tools keep working, including the ones that make changes.
+
+After the grace period ends, the server refuses every request until an Owner reactivates the account.
+
+### What still needs the console or an API key
+
+- Create, rotate, and delete access keys on the [**API Keys**](/app/api-keys) page. No tool does this, so an agent never receives a key's secret.
+- Use an API key for the AWS CLI, an SDK, or a file over 5 GB, which needs a [multipart upload](/storage/multipart-uploads). See [Use with an AI Agent](/sdk/ai-agents).
+
+## Disconnect an agent
+
+Remove the `filone` server from the agent, such as with `claude mcp remove filone` in Claude Code.
